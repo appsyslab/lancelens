@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';
+
+@theme {
+    /* Typography */
+    --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Commissioner', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Source Code Pro', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+    /* Legal Paper — Core Brand & Semantic Tokens */
+    --color-paper: #faf9f6;
+    --color-paper-white: #ffffff;
+    --color-stone: #f3f2ee;
+    --color-stone-container: #eceae4;
+    --color-stone-high: #e6e4dd;
+    --color-stone-highest: #dfddd5;
+    --color-hairline: #e2e0d8;
+    --color-outline: #6f737c;
+
+    --color-ink: #0d1c2e;
+    --color-ink-muted: #42474f;
+    --color-ink-subtle: #6f737c;
+
+    --color-navy: #00355f;
+    --color-navy-hover: #0f4c81;
+    --color-navy-soft: #8ebdf9;
+
+    --color-verified: #006781;
+    --color-verified-tint: #def4ff;
+
+    --color-review: #9b4500;
+    --color-review-tint: #ffede5;
+
+    --color-override: #4338ca;
+    --color-override-tint: #eef2ff;
+
+    --color-conflict: #ba1a1a;
+    --color-conflict-tint: #ffdad6;
+    --color-conflict-ink: #93000a;
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+        background-color: #faf9f6;
+        color: #0d1c2e;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        background-color: #faf9f6;
+        color: #0d1c2e;
+        @apply antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-display);
+    }
+
+    code,
+    pre,
+    .font-mono {
+        font-family: var(--font-mono);
+    }
+
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
+}

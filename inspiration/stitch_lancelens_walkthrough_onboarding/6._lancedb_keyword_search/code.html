@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6. LanceDB Keyword &amp; Hybrid Search — LanceLens</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'verified': '#006781',
+        'verified-tint': '#DEF4FF',
+        'review-amber': '#9B4500',
+        'review-tint': '#FFEDE5',
+        'override': '#4338CA',
+        'override-tint': '#EEF2FF',
+        'light-primary': '#00355F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F4C81',
+        'light-on-primary-container': '#8EBDF9',
+        'light-secondary': '#006781',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#8FDFFF',
+        'light-on-secondary-container': '#00647D',
+        'light-tertiary': '#532800',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#743B00',
+        'light-on-tertiary-container': '#F9A767',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F6',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#FAF9F6',
+        'light-surface-dim': '#E6E4DD',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2EE',
+        'light-surface-container': '#ECEAE4',
+        'light-surface-container-high': '#E6E4DD',
+        'light-surface-container-highest': '#DFDDD5',
+        'light-on-surface': '#0D1C2E',
+        'light-surface-variant': '#ECEAE4',
+        'light-on-surface-variant': '#42474F',
+        'light-outline': '#6F737C',
+        'light-outline-variant': '#E2E0D8',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#FAF9F6',
+        'light-inverse-primary': '#A0C9FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Navigation Rail (Shared 3-Zone Shell) -->
+    <aside class="w-56 shrink-0 min-h-[1024px] bg-light-surface-container-low border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm px-gutter-xs">
+            <div class="w-7 h-7 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]">lens_blur</span>
+            </div>
+            <span class="font-headline text-title-sm text-light-on-surface">LanceLens</span>
+          </div>
+          <div class="px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between">
+            <div class="min-w-0">
+              <div class="font-body text-label-sm text-light-on-surface truncate">Vendor Contracts 2026</div>
+              <div class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">48 docs · v15</div>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant">unfold_more</span>
+          </div>
+        </div>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">table_chart</span>
+            <span>Lens Grid</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]">rule</span>
+              <span>Review Queue</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="px-gutter-xs rounded-full bg-review-tint text-review-amber font-body text-label-sm tabular-nums">3</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">schema</span>
+            <span>Schema Studio</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-body text-label-lg">
+            <span class="material-symbols-outlined text-[18px]">manage_search</span>
+            <span>LanceDB Search</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">auto_awesome_motion</span>
+            <span>Playbooks</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">cloud_sync</span>
+            <span>Sources &amp; Sync</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+        <div class="px-gutter-sm py-gutter-xs rounded bg-verified-tint text-verified font-body text-label-sm flex items-center justify-between">
+          <span>Walkthrough</span>
+          <span class="tabular-nums">Step 6 / 6</span>
+        </div>
+        <div class="px-gutter-xs font-body text-body-sm text-light-on-surface-variant">Acme Legal Ops</div>
+      </div>
+    </aside>
+
+    <!-- Center + Right Query Inspector -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Shared Top Header -->
+      <header class="h-14 shrink-0 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl flex items-center justify-between">
+        <div class="flex items-center gap-gutter-md">
+          <h1 class="font-headline text-headline-md text-light-on-surface">LanceDB Keyword &amp; Hybrid Search</h1>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant bg-light-surface-container px-gutter-sm py-gutter-xs rounded">chunks.lance + extractions.lance</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant hover:text-light-on-surface">
+            <span>⌘K</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-label-lg text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[16px]">download</span>
+            <span>Export</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="flex-1 flex min-w-0">
+        <!-- Main Search & Results -->
+        <main class="flex-1 min-w-0 p-gutter-xl flex flex-col gap-gutter-lg">
+          <!-- Search Bar + Schema Filters -->
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="relative flex-1 flex items-center">
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3">search</span>
+                <input type="search" value="&#34;auto-renew&#34; &#34;liability&#34; indemnification" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </div>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-body text-label-lg">
+                <span>Search LanceDB</span>
+              </button>
+            </div>
+
+            <!-- Active Schema Pre-Filters (from v2 Template) -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="font-body text-body-sm text-light-on-surface-variant">Schema filters:</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-verified-tint text-verified font-mono text-mono-sm tabular-nums">annual_value &gt; 50,000</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-verified-tint text-verified font-mono text-mono-sm">soc2_status = true</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-mono text-mono-sm">auto_renew = true</span>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">12 chunks across 8 docs · 38 ms</span>
+            </div>
+          </div>
+
+          <!-- Search Results -->
+          <div class="flex flex-col gap-gutter-md">
+            <!-- Hit 1 -->
+            <article class="bg-light-surface-container-lowest border-2 border-light-primary rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-title text-title-sm text-light-on-surface">Acme Cloud Inc.</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">Acme_Cloud_MSA_2026.pdf · Page 4</span>
+                </div>
+                <span class="font-mono text-mono-sm text-verified tabular-nums">RRF 0.94 (BM25 + ONNX)</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface leading-relaxed">
+                ...neither party’s aggregate <mark class="bg-review-tint px-gutter-xs font-semibold">liability</mark> arising out of this Agreement shall exceed 1x annual fees, excluding <mark class="bg-review-tint px-gutter-xs font-semibold">indemnification</mark> claims. Term shall <mark class="bg-review-tint px-gutter-xs font-semibold">auto-renew</mark> unless 60 days notice is given...
+              </p>
+              <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span>$84,000/yr</span>
+                <span>·</span>
+                <span>SOC2: true</span>
+                <span>·</span>
+                <span>Notice: 60d</span>
+                <span>·</span>
+                <span class="text-light-primary">[char 1,412–1,468]</span>
+              </div>
+            </article>
+
+            <!-- Hit 2 -->
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-title text-title-sm text-light-on-surface">Snowflake Inc.</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">Snowflake_Order_2026.pdf · Page 6</span>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">RRF 0.89</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface leading-relaxed">
+                ...<mark class="bg-review-tint px-gutter-xs font-semibold">indemnification</mark> obligations are capped at 2x Fees Paid in the prior 12 months. Subscription will <mark class="bg-review-tint px-gutter-xs font-semibold">auto-renew</mark> for successive 1-year terms...
+              </p>
+              <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span>$145,000/yr</span>
+                <span>·</span>
+                <span>SOC2: true</span>
+                <span>·</span>
+                <span>Notice: 30d</span>
+                <span>·</span>
+                <span class="text-light-primary">[char 2,904–2,960]</span>
+              </div>
+            </article>
+
+            <!-- Hit 3 -->
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-title text-title-sm text-light-on-surface">Datadog Corp.</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">Datadog_Enterprise_MSA.pdf · Page 5</span>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">RRF 0.86</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface leading-relaxed">
+                ...total <mark class="bg-review-tint px-gutter-xs font-semibold">liability</mark> under this Order Form is limited to 12 Months Fees. Notice of non-renewal must be delivered 60 days prior...
+              </p>
+              <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span>$62,500/yr</span>
+                <span>·</span>
+                <span>SOC2: true</span>
+                <span>·</span>
+                <span>Notice: 60d</span>
+                <span>·</span>
+                <span class="text-light-primary">[char 2,210–2,265]</span>
+              </div>
+            </article>
+          </div>
+        </main>
+
+        <!-- Right Contextual Drawer: LanceDB Query & MCP Inspector -->
+        <aside class="w-[420px] shrink-0 bg-light-surface-container-lowest border-l border-light-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-lg">
+            <div class="pb-gutter-md border-b border-light-outline-variant">
+              <div class="font-body text-label-sm text-verified uppercase">Zero-Join Pre-Filter + FTS</div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">LanceDB Execution Plan</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Deterministic Arrow filters run before BM25 + vector ranking.</p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-sm text-light-on-surface-variant">Deterministic SQL Pre-Filter</span>
+              <pre class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface overflow-x-auto">SELECT doc_id, vendor_name, annual_value
+FROM extractions
+WHERE annual_value &gt; 50000
+  AND soc2_status = true
+  AND auto_renew = true;</pre>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-sm text-light-on-surface-variant">Hybrid Index (chunks.lance)</span>
+              <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs font-body text-body-sm">
+                <div class="flex justify-between">
+                  <span class="text-light-on-surface-variant">Lexical Index</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface">FTS BM25 (chunk_text)</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-light-on-surface-variant">Vector Profile</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface">embedding__onnx_bge</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-light-on-surface-variant">Query Latency</span>
+                  <span class="font-mono text-mono-sm text-verified tabular-nums">38 ms (p95 &lt; 50 ms)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+            <button type="button" class="w-full px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">Open Hit in Lens Grid</button>
+            <button type="button" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Copy MCP Tool Snippet</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

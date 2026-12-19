@@ -1,0 +1,443 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4. Lens Grid &amp; Source ↔ Span Inspector — LanceLens</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'verified': '#006781',
+        'verified-tint': '#DEF4FF',
+        'review-amber': '#9B4500',
+        'review-tint': '#FFEDE5',
+        'override': '#4338CA',
+        'override-tint': '#EEF2FF',
+        'light-primary': '#00355F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F4C81',
+        'light-on-primary-container': '#8EBDF9',
+        'light-secondary': '#006781',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#8FDFFF',
+        'light-on-secondary-container': '#00647D',
+        'light-tertiary': '#532800',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#743B00',
+        'light-on-tertiary-container': '#F9A767',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F6',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#FAF9F6',
+        'light-surface-dim': '#E6E4DD',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2EE',
+        'light-surface-container': '#ECEAE4',
+        'light-surface-container-high': '#E6E4DD',
+        'light-surface-container-highest': '#DFDDD5',
+        'light-on-surface': '#0D1C2E',
+        'light-surface-variant': '#ECEAE4',
+        'light-on-surface-variant': '#42474F',
+        'light-outline': '#6F737C',
+        'light-outline-variant': '#E2E0D8',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#FAF9F6',
+        'light-inverse-primary': '#A0C9FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Navigation Rail (Shared 3-Zone Shell) -->
+    <aside class="w-56 shrink-0 min-h-[1024px] bg-light-surface-container-low border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand + Collection -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm px-gutter-xs">
+            <div class="w-7 h-7 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]">lens_blur</span>
+            </div>
+            <span class="font-headline text-title-sm text-light-on-surface">LanceLens</span>
+          </div>
+          <div class="px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between">
+            <div class="min-w-0">
+              <div class="font-body text-label-sm text-light-on-surface truncate">Vendor Contracts 2026</div>
+              <div class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">48 docs · v14</div>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant">unfold_more</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-body text-label-lg">
+            <span class="material-symbols-outlined text-[18px]">table_chart</span>
+            <span>Lens Grid</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]">rule</span>
+              <span>Review Queue</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="px-gutter-xs rounded-full bg-review-tint text-review-amber font-body text-label-sm tabular-nums">4</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">schema</span>
+            <span>Schema Studio</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">manage_search</span>
+            <span>LanceDB Search</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">auto_awesome_motion</span>
+            <span>Playbooks</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">cloud_sync</span>
+            <span>Sources &amp; Sync</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Walkthrough Status + User -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+        <div class="px-gutter-sm py-gutter-xs rounded bg-verified-tint text-verified font-body text-label-sm flex items-center justify-between">
+          <span>Walkthrough</span>
+          <span class="tabular-nums">Step 4 / 6</span>
+        </div>
+        <div class="px-gutter-xs font-body text-body-sm text-light-on-surface-variant">Acme Legal Ops</div>
+      </div>
+    </aside>
+
+    <!-- Center + Right Inspector -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Shared Top Header -->
+      <header class="h-14 shrink-0 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl flex items-center justify-between">
+        <div class="flex items-center gap-gutter-md">
+          <h1 class="font-headline text-headline-md text-light-on-surface">Lens Grid — Extracted Records</h1>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant bg-light-surface-container px-gutter-sm py-gutter-xs rounded">extractions.lance</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant hover:text-light-on-surface">
+            <span>⌘K</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-label-lg text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[16px]">download</span>
+            <span>Export</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Split Workspace: Lens Grid + Source ↔ Span Drawer -->
+      <div class="flex-1 flex min-w-0">
+        <!-- Main Grid Area -->
+        <main class="flex-1 min-w-0 p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <!-- Toolbar & Facets -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-body text-label-sm tabular-nums">All 48 Docs</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-review-tint text-review-amber font-body text-label-sm tabular-nums">Needs Review (4)</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-override-tint text-override font-body text-label-sm tabular-nums">Overridden (3)</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-body text-label-sm">Auto-Renew = True</button>
+              </div>
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-label-lg text-light-primary hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]">tune</span>
+                <span>Adjust Template Fields →</span>
+              </button>
+            </div>
+
+            <!-- Lens Grid Table -->
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-x-auto">
+              <table class="w-full border-collapse text-left">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-label-sm text-light-on-surface-variant uppercase">Document</th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-label-sm text-light-on-surface-variant uppercase">Vendor</th>
+                    <th scope="col" aria-sort="descending" class="px-gutter-sm py-gutter-sm font-body text-label-sm text-light-on-surface uppercase">Annual Value</th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-label-sm text-light-on-surface-variant uppercase">Renewal</th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-label-sm text-light-on-surface-variant uppercase">Liability Cap</th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-label-sm text-light-on-surface-variant uppercase">Provenance</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant font-body text-body-sm">
+                  <!-- Selected Row (Active Left Accent Border + Cell-Level Review Highlight + Lineage-Only Provenance) -->
+                  <tr aria-selected="true" class="bg-light-surface-container-low border-l-2 border-l-light-primary">
+                    <td class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-light-on-surface font-medium">Acme_Cloud_MSA.pdf</td>
+                    <td class="px-gutter-sm py-gutter-sm text-light-on-surface font-semibold">Acme Cloud</td>
+                    <td class="px-gutter-sm py-gutter-sm tabular-nums text-light-on-surface">$84,000</td>
+                    <td class="px-gutter-sm py-gutter-sm tabular-nums text-light-on-surface-variant">2027-05-15</td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-xs py-gutter-xs rounded bg-review-tint text-review-amber font-body text-label-sm border border-review-amber whitespace-nowrap">
+                        <span>1x Fees</span>
+                        <span class="font-mono text-mono-sm">0.74</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center whitespace-nowrap px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-mono text-mono-sm">L1</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low">
+                    <td class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">Snowflake_Order.pdf</td>
+                    <td class="px-gutter-sm py-gutter-sm text-light-on-surface font-semibold">Snowflake</td>
+                    <td class="px-gutter-sm py-gutter-sm tabular-nums text-light-on-surface">$145,000</td>
+                    <td class="px-gutter-sm py-gutter-sm tabular-nums text-light-on-surface-variant">2027-06-01</td>
+                    <td class="px-gutter-sm py-gutter-sm text-light-on-surface">2x Fees Paid</td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center whitespace-nowrap px-gutter-sm py-gutter-xs rounded-full bg-verified-tint text-verified font-mono text-mono-sm">L1</span>
+                    </td>
+                  </tr>
+                  <!-- Human-Edited / Overridden Cell State -->
+                  <tr class="hover:bg-light-surface-container-low">
+                    <td class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">Datadog_MSA.pdf</td>
+                    <td class="px-gutter-sm py-gutter-sm text-light-on-surface font-semibold">Datadog</td>
+                    <td class="px-gutter-sm py-gutter-sm tabular-nums text-light-on-surface">$62,500</td>
+                    <td class="px-gutter-sm py-gutter-sm tabular-nums text-light-on-surface-variant">2027-04-30</td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-xs py-gutter-xs rounded bg-override-tint text-override font-body text-label-sm border border-override whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[13px]">edit</span>
+                        <span>12 Mo. Fees</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center whitespace-nowrap px-gutter-sm py-gutter-xs rounded-full bg-override-tint text-override font-mono text-mono-sm">Manual</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low">
+                    <td class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">Vanta_SOC2.pdf</td>
+                    <td class="px-gutter-sm py-gutter-sm text-light-on-surface font-semibold">Vanta Inc.</td>
+                    <td class="px-gutter-sm py-gutter-sm tabular-nums text-light-on-surface">$34,000</td>
+                    <td class="px-gutter-sm py-gutter-sm tabular-nums text-light-on-surface-variant">2027-08-12</td>
+                    <td class="px-gutter-sm py-gutter-sm text-light-on-surface">$100k Cap</td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center whitespace-nowrap px-gutter-sm py-gutter-xs rounded-full bg-verified-tint text-verified font-mono text-mono-sm">OCR</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low">
+                    <td class="px-gutter-sm py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">Linear_Team.pdf</td>
+                    <td class="px-gutter-sm py-gutter-sm text-light-on-surface font-semibold">Linear</td>
+                    <td class="px-gutter-sm py-gutter-sm tabular-nums text-light-on-surface">$18,200</td>
+                    <td class="px-gutter-sm py-gutter-sm tabular-nums text-light-on-surface-variant">2027-03-01</td>
+                    <td class="px-gutter-sm py-gutter-sm text-light-on-surface">1x Fees</td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center whitespace-nowrap px-gutter-sm py-gutter-xs rounded-full bg-verified-tint text-verified font-mono text-mono-sm">L1</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Semantic State Legend -->
+            <div class="flex flex-wrap items-center gap-gutter-lg px-gutter-xs font-body text-body-sm text-light-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-verified"></span>
+                <span>AI-Verified</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-review-amber"></span>
+                <span>Needs Review (&lt;0.85)</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-override"></span>
+                <span>Human-Overridden</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Deterministic Rollup Footer -->
+          <footer class="bg-light-surface-container-low border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-xl font-body text-body-sm tabular-nums">
+              <div><span class="text-light-on-surface-variant">COUNT:</span> <span class="font-semibold text-light-on-surface">48 docs</span></div>
+              <div><span class="text-light-on-surface-variant">SUM(annual_value):</span> <span class="font-semibold text-light-on-surface">$1,842,500</span></div>
+              <div><span class="text-light-on-surface-variant">AVG:</span> <span class="font-semibold text-light-on-surface">$38,385</span></div>
+              <div><span class="text-light-on-surface-variant">Auto-Approved:</span> <span class="font-semibold text-verified">91.7%</span></div>
+            </div>
+            <div class="flex items-center gap-gutter-md font-mono text-mono-sm text-light-on-surface-variant">
+              <span>Rust / Arrow SQL (0 LLMs)</span>
+              <span title="External Key: Landbase Landmark-1 + Local ONNX Embeddings" class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant cursor-help border-l border-light-outline-variant pl-gutter-md">
+                <span class="material-symbols-outlined text-[14px]">lock</span>
+                <span>Landmark-1</span>
+              </span>
+            </div>
+          </footer>
+        </main>
+
+        <!-- Right Contextual Inspector Drawer (Source ↔ Span) -->
+        <aside class="w-[380px] shrink-0 bg-light-surface-container-lowest border-l border-light-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+              <div>
+                <div class="font-body text-label-sm text-review-amber uppercase">Source ↔ Span Inspector</div>
+                <h2 class="font-headline text-headline-md text-light-on-surface">liability_cap</h2>
+                <div class="font-mono text-mono-sm text-light-on-surface-variant">Acme_Cloud_MSA_2026.pdf · Page 4</div>
+              </div>
+              <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close inspector" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <!-- Extracted vs Normalized + Span Navigation Controls -->
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-label-sm text-light-on-surface-variant">Landmark-1 Confidence</span>
+                <span class="font-mono text-mono-sm text-review-amber tabular-nums">0.74 (Below 0.85)</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-body text-label-sm text-light-on-surface-variant">Span Offset</span>
+                <div class="flex items-center gap-gutter-xs">
+                  <span id="span-offset" class="font-mono text-mono-sm text-light-on-surface tabular-nums">[char 1,412–1,468]</span>
+                  <div class="inline-flex items-center rounded border border-light-outline-variant bg-light-surface-container-lowest">
+                    <button id="prev-span" type="button" aria-label="Previous occurrence" title="Previous occurrence" class="px-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low border-r border-light-outline-variant flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[14px]">chevron_left</span>
+                    </button>
+                    <span id="span-counter" class="px-gutter-xs font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1/3</span>
+                    <button id="next-span" type="button" aria-label="Next occurrence" title="Next occurrence" class="px-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low border-l border-light-outline-variant flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-gutter-xs border-t border-light-outline-variant flex items-center justify-between">
+                <span class="font-body text-label-sm text-light-on-surface-variant">Normalized Value</span>
+                <span class="font-body text-body-md font-semibold text-light-on-surface">1x Annual Fees</span>
+              </div>
+            </div>
+
+            <!-- Document Excerpt with Exact Span Highlight -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-sm text-light-on-surface-variant">Exact Document Context (elements.lance)</span>
+              <div id="span-context" class="p-gutter-lg rounded border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface leading-relaxed">
+                9.2 Limitation of Liability. Except for breaches of Section 6 (Confidentiality), neither party’s aggregate liability arising out of this Agreement shall exceed <mark class="bg-review-tint text-light-on-surface px-gutter-xs border-b-2 border-review-amber font-semibold">the total fees paid by Customer in the twelve (12) months</mark> immediately preceding the event giving rise to liability.
+              </div>
+            </div>
+          </div>
+
+          <!-- Keyboard-First Review Actions -->
+          <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+            <div class="grid grid-cols-3 gap-gutter-sm">
+              <button type="button" class="px-gutter-sm py-gutter-sm rounded bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container">Approve (A)</button>
+              <button type="button" class="px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-lg hover:bg-light-surface-container-low">Edit (E)</button>
+              <button type="button" class="px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-lg hover:bg-light-surface-container-low">Re-run (R)</button>
+            </div>
+            <div class="font-body text-body-sm text-light-on-surface-variant text-center">Use <span class="font-mono text-mono-sm">J / K</span> to step through 4 review items</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var occurrences = [
+        {
+          offset: '[char 1,412–1,468]',
+          html: '9.2 Limitation of Liability. Except for breaches of Section 6 (Confidentiality), neither party’s aggregate liability arising out of this Agreement shall exceed <mark class="bg-review-tint text-light-on-surface px-gutter-xs border-b-2 border-review-amber font-semibold">the total fees paid by Customer in the twelve (12) months</mark> immediately preceding the event giving rise to liability.'
+        },
+        {
+          offset: '[char 3,890–3,944]',
+          html: '11.4 Indemnification Cap. Subject to Section 9.2, Vendor’s total cumulative indemnity obligation shall not exceed <mark class="bg-review-tint text-light-on-surface px-gutter-xs border-b-2 border-review-amber font-semibold">one times (1x) the annual subscription fees</mark> under the applicable Order Form.'
+        },
+        {
+          offset: '[char 5,102–5,149]',
+          html: 'Exhibit A — Fee Schedule. Liability Cap Reference: <mark class="bg-review-tint text-light-on-surface px-gutter-xs border-b-2 border-review-amber font-semibold">1x Annual Fees (Standard Tier)</mark> unless superseded by an Enterprise Addendum.'
+        }
+      ];
+      var idx = 0;
+      var offsetEl = document.getElementById('span-offset');
+      var counterEl = document.getElementById('span-counter');
+      var contextEl = document.getElementById('span-context');
+      function render() {
+        offsetEl.textContent = occurrences[idx].offset;
+        counterEl.textContent = (idx + 1) + '/' + occurrences.length;
+        contextEl.innerHTML = occurrences[idx].html;
+      }
+      document.getElementById('prev-span').addEventListener('click', function () {
+        idx = (idx - 1 + occurrences.length) % occurrences.length;
+        render();
+      });
+      document.getElementById('next-span').addEventListener('click', function () {
+        idx = (idx + 1) % occurrences.length;
+        render();
+      });
+    })();
+  </script>
+
+
+</body></html>

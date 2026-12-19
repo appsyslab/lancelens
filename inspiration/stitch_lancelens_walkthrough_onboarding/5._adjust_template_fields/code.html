@@ -1,0 +1,346 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5. Adjust Template Fields (Schema Studio) — LanceLens</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'verified': '#006781',
+        'verified-tint': '#DEF4FF',
+        'review-amber': '#9B4500',
+        'review-tint': '#FFEDE5',
+        'override': '#4338CA',
+        'override-tint': '#EEF2FF',
+        'light-primary': '#00355F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F4C81',
+        'light-on-primary-container': '#8EBDF9',
+        'light-secondary': '#006781',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#8FDFFF',
+        'light-on-secondary-container': '#00647D',
+        'light-tertiary': '#532800',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#743B00',
+        'light-on-tertiary-container': '#F9A767',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F6',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#FAF9F6',
+        'light-surface-dim': '#E6E4DD',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2EE',
+        'light-surface-container': '#ECEAE4',
+        'light-surface-container-high': '#E6E4DD',
+        'light-surface-container-highest': '#DFDDD5',
+        'light-on-surface': '#0D1C2E',
+        'light-surface-variant': '#ECEAE4',
+        'light-on-surface-variant': '#42474F',
+        'light-outline': '#6F737C',
+        'light-outline-variant': '#E2E0D8',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#FAF9F6',
+        'light-inverse-primary': '#A0C9FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Navigation Rail (Shared 3-Zone Shell) -->
+    <aside class="w-56 shrink-0 min-h-[1024px] bg-light-surface-container-low border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm px-gutter-xs">
+            <div class="w-7 h-7 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]">lens_blur</span>
+            </div>
+            <span class="font-headline text-title-sm text-light-on-surface">LanceLens</span>
+          </div>
+          <div class="px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between">
+            <div class="min-w-0">
+              <div class="font-body text-label-sm text-light-on-surface truncate">Vendor Contracts 2026</div>
+              <div class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">48 docs · v14</div>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant">unfold_more</span>
+          </div>
+        </div>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">table_chart</span>
+            <span>Lens Grid</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]">rule</span>
+              <span>Review Queue</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="px-gutter-xs rounded-full bg-review-tint text-review-amber font-body text-label-sm tabular-nums">4</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-body text-label-lg">
+            <span class="material-symbols-outlined text-[18px]">schema</span>
+            <span>Schema Studio</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">manage_search</span>
+            <span>LanceDB Search</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">auto_awesome_motion</span>
+            <span>Playbooks</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">cloud_sync</span>
+            <span>Sources &amp; Sync</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-body-md">
+            <span class="material-symbols-outlined text-[18px]">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+        <div class="px-gutter-sm py-gutter-xs rounded bg-verified-tint text-verified font-body text-label-sm flex items-center justify-between">
+          <span>Walkthrough</span>
+          <span class="tabular-nums">Step 5 / 6</span>
+        </div>
+        <div class="px-gutter-xs font-body text-body-sm text-light-on-surface-variant">Acme Legal Ops</div>
+      </div>
+    </aside>
+
+    <!-- Center + Right Sandbox Drawer -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Shared Top Header -->
+      <header class="h-14 shrink-0 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl flex items-center justify-between">
+        <div class="flex items-center gap-gutter-md">
+          <h1 class="font-headline text-headline-md text-light-on-surface">Schema Studio — Adjust Template Fields</h1>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant bg-light-surface-container px-gutter-sm py-gutter-xs rounded">v1 → v2 draft</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant hover:text-light-on-surface">
+            <span>⌘K</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-label-lg text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[16px]">download</span>
+            <span>Export</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="flex-1 flex min-w-0">
+        <!-- Main Schema Editor -->
+        <main class="flex-1 min-w-0 p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-lg">
+            <!-- Schema Copilot Bar -->
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-sm text-light-on-surface flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[18px] text-light-primary">auto_fix_high</span>
+                  Schema Copilot (Draft → Deterministic Save)
+                </span>
+                <span class="font-body text-body-sm text-light-on-surface-variant">Describe new fields to add to extractions.lance</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <input type="text" value="Add SOC 2 compliance status (boolean) and termination notice period in days" class="flex-1 rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                <button type="button" class="px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-label-lg text-light-on-surface hover:border-light-primary">Draft Fields</button>
+              </div>
+            </div>
+
+            <!-- Editable Fields Table -->
+            <div class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-x-auto">
+              <table class="w-full border-collapse text-left">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-body text-label-sm text-light-on-surface-variant uppercase">Field Key</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-body text-label-sm text-light-on-surface-variant uppercase">Type</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-body text-label-sm text-light-on-surface-variant uppercase">Landmark-1 Prompt</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-body text-label-sm text-light-on-surface-variant uppercase">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant font-body text-body-md">
+                  <tr>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface">vendor_name</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface-variant">string</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface-variant">Legal counterparty name on cover or signature block</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-body text-label-sm">v1</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface">annual_value</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface-variant">currency</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface-variant">Annualized recurring fee in USD</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface-variant font-body text-label-sm">v1</td>
+                  </tr>
+                  <!-- Edited Field -->
+                  <tr class="bg-review-tint">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface font-semibold">liability_cap</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface">string</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface">Aggregate liability cap; express as multiplier (e.g. 1x Fees) or USD</td>
+                    <td class="px-gutter-md py-gutter-sm">
+                      <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-review-amber font-body text-label-sm">Edited</span>
+                    </td>
+                  </tr>
+                  <!-- Newly Added Field 1 -->
+                  <tr class="bg-verified-tint">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface font-semibold">soc2_status</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface">boolean</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface">Whether vendor commits to maintaining SOC 2 Type II certification</td>
+                    <td class="px-gutter-md py-gutter-sm">
+                      <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-primary text-light-primary font-body text-label-sm">New</span>
+                    </td>
+                  </tr>
+                  <!-- Newly Added Field 2 -->
+                  <tr class="bg-verified-tint">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface font-semibold">notice_period_days</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface">number</td>
+                    <td class="px-gutter-md py-gutter-sm text-light-on-surface">Written notice days required to prevent auto-renewal</td>
+                    <td class="px-gutter-md py-gutter-sm">
+                      <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-primary text-light-primary font-body text-label-sm">New</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Action Footer -->
+          <div class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-md">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Human overrides in v1 are preserved.</span>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <button data-component-id="button-secondary-2" data-component-type="button" data-component-variant="secondary" type="button" class="px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Preview 3 Docs</button>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-body text-label-lg">
+                <span>Save Schema v2 &amp; Re-run</span>
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </main>
+
+        <!-- Right Contextual Drawer: 3-Doc Live Sandbox Preview -->
+        <aside class="w-[420px] shrink-0 bg-light-surface-container-lowest border-l border-light-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-lg">
+            <div class="pb-gutter-md border-b border-light-outline-variant">
+              <div class="font-body text-label-sm text-verified uppercase">3-Doc Live Sandbox Preview</div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">New &amp; Edited Fields</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Testing v2 draft on 3 sample contracts before backfill.</p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-light-on-surface">Acme_Cloud_MSA_2026.pdf</span>
+                  <span class="font-mono text-mono-sm text-verified tabular-nums">0.96 conf</span>
+                </div>
+                <div class="font-body text-body-sm text-light-on-surface">soc2_status: <span class="font-semibold">true</span> · notice_period_days: <span class="font-semibold tabular-nums">60</span></div>
+                <div class="font-mono text-mono-sm text-light-on-surface-variant">[Page 7 · char 3,890–3,944]</div>
+              </div>
+
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-light-on-surface">Snowflake_Order_2026.pdf</span>
+                  <span class="font-mono text-mono-sm text-verified tabular-nums">0.99 conf</span>
+                </div>
+                <div class="font-body text-body-sm text-light-on-surface">soc2_status: <span class="font-semibold">true</span> · notice_period_days: <span class="font-semibold tabular-nums">30</span></div>
+                <div class="font-mono text-mono-sm text-light-on-surface-variant">[Page 3 · char 1,102–1,149]</div>
+              </div>
+
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-light-on-surface">Datadog_Enterprise_MSA.pdf</span>
+                  <span class="font-mono text-mono-sm text-verified tabular-nums">0.94 conf</span>
+                </div>
+                <div class="font-body text-body-sm text-light-on-surface">soc2_status: <span class="font-semibold">true</span> · notice_period_days: <span class="font-semibold tabular-nums">60</span></div>
+                <div class="font-mono text-mono-sm text-light-on-surface-variant">[Page 5 · char 2,210–2,265]</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Incremental Cost Box -->
+          <div class="p-gutter-lg rounded-md bg-light-surface-container border border-light-outline-variant flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-light-on-surface">Incremental Backfill Cost</span>
+              <span class="font-mono text-mono-sm text-verified tabular-nums">$0.001 USD</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">48 docs · +18,200 tokens · Zero-copy LanceDB schema evolution.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>
