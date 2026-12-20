@@ -1,5 +1,7 @@
 pub mod alerts;
 pub mod ask;
+pub mod embeddings;
+pub mod file_extract;
 pub mod gdrive;
 pub mod lance;
 pub mod landmark;

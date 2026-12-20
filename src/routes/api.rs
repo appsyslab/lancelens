@@ -22,6 +22,14 @@ pub fn routes(route: &mut Router) {
         Json(status)
     });
 
+    route.post("/v1/lance/sync", async || {
+        let db = store::load();
+        match lance::sync_database(&db).await {
+            Ok(report) => Json(json!({ "ok": true, "report": report })),
+            Err(err) => Json(json!({ "ok": false, "error": err.to_string() })),
+        }
+    });
+
     route.get("/v1/collections/default/records", async || {
         let db = store::load();
         let (rows, summary) = store::build_grid(&db);

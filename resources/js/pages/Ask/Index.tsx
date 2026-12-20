@@ -52,12 +52,19 @@ interface AskResponse {
     requested_mode: AskMode;
     resolved_mode: AskMode;
     engine: string;
+    embedding_provider?: string;
     routing_reason: string;
     answer: string;
     sql_equivalent: string | null;
     metric_value: string | null;
     row_evidence: AskRowEvidence[];
     citations: AskCitation[];
+}
+
+const LIVE_DENSE_PROVIDERS = new Set(['local_ollama', 'openai', 'voyage']);
+
+function isLiveDenseProvider(provider?: string): boolean {
+    return provider !== undefined && LIVE_DENSE_PROVIDERS.has(provider);
 }
 
 interface AskPageProps {
@@ -182,6 +189,8 @@ export default function AskIndex({
         : null;
 
     const isDeterministic = response?.engine === 'deterministic_code';
+    const embeddingProvider = response?.embedding_provider || 'lexical_hash_fallback';
+    const isDenseLive = isLiveDenseProvider(embeddingProvider);
 
     const avgBm25 =
         response && response.citations.length > 0
@@ -327,6 +336,15 @@ export default function AskIndex({
                                     >
                                         {response.engine}
                                     </span>
+                                    <span
+                                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                                            isDenseLive
+                                                ? 'bg-verified-tint text-verified'
+                                                : 'border border-hairline bg-stone-container text-ink-muted'
+                                        }`}
+                                    >
+                                        {embeddingProvider}
+                                    </span>
                                     <span className="font-mono text-[11px] text-ink-muted tabular-nums">
                                         p95: 38 ms
                                     </span>
@@ -376,6 +394,20 @@ export default function AskIndex({
                                                 </div>
                                                 <div className="flex justify-between gap-2">
                                                     <span className="text-ink-muted">
+                                                        Embedding provider
+                                                    </span>
+                                                    <span
+                                                        className={`font-mono font-medium ${
+                                                            isDenseLive
+                                                                ? 'text-verified'
+                                                                : 'text-ink-muted'
+                                                        }`}
+                                                    >
+                                                        {embeddingProvider}
+                                                    </span>
+                                                </div>
+                                                <div className="flex justify-between gap-2">
+                                                    <span className="text-ink-muted">
                                                         Query latency
                                                     </span>
                                                     <span className="font-mono font-medium text-verified tabular-nums">
@@ -410,7 +442,7 @@ export default function AskIndex({
                                                     color="bg-verified"
                                                 />
                                                 <ScoreBar
-                                                    label="Vector / Trigram Sim"
+                                                    label="Vector Cosine Sim"
                                                     value={avgVector}
                                                     color="bg-override"
                                                 />

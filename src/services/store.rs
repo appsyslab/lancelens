@@ -33,6 +33,12 @@ pub fn save(db: &LanceLensDatabase) -> std::io::Result<()> {
     fs::write(path, json)
 }
 
+pub async fn sync_to_lance(db: &LanceLensDatabase) {
+    if let Err(err) = crate::services::lance::sync_database(db).await {
+        tracing::warn!(error = %err, "Failed to sync LanceLens database to LanceDB");
+    }
+}
+
 pub fn build_grid(db: &LanceLensDatabase) -> (Vec<GridRow>, GridSummary) {
     let mut rows = Vec::new();
     let mut total_value = 0.0_f64;

@@ -5,7 +5,10 @@ use laravel::http::client;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
-use crate::support::lancelens::{LanceLensDatabase, SourceDocument};
+use crate::support::lancelens::{
+    ExtractedField, ExtractionOrigin, LanceLensDatabase, ParseLevel, ReviewStatus, SourceDocument,
+    SourceStatus,
+};
 
 const CUSTOM_TEMPLATES_PATH: &str = "storage/lancelens/custom_templates.json";
 const KEY_FILE_PATH: &str = "storage/lancelens/.landbase_key";
@@ -191,6 +194,181 @@ pub async fn preview_extraction_live(
     };
 
     (preview, first_error)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BatchRunResult {
+    pub template_id: String,
+    pub docs_processed: usize,
+    pub fields_written: usize,
+    pub fields_preserved_human: usize,
+    pub origin: String,
+    pub table_version: u64,
+    pub error: Option<String>,
+}
+
+pub async fn run_full_collection(
+    db: &mut LanceLensDatabase,
+    template_id: &str,
+) -> BatchRunResult {
+    let template = find_template(template_id);
+    let live_configured = is_configured();
+    let threshold = db.settings.confidence_threshold;
+
+    let mut docs_processed = 0_usize;
+    let mut fields_written = 0_usize;
+    let mut fields_preserved_human = 0_usize;
+    let mut any_live_success = false;
+    let mut first_error: Option<String> = None;
+
+    let doc_snapshots: Vec<SourceDocument> = db.sources.clone();
+
+    for (idx, doc) in doc_snapshots.iter().enumerate() {
+        let mut doc_live_succeeded = false;
+        let extracted_fields = if live_configured {
+            match extract_live(&doc.full_text, &template).await {
+                Ok(fields) => {
+                    doc_live_succeeded = true;
+                    any_live_success = true;
+                    fields
+                }
+                Err(err) => {
+                    if first_error.is_none() {
+                        first_error = Some(err);
+                    }
+                    template
+                        .fields
+                        .iter()
+                        .map(|spec| extract_preview_field(db, doc, spec, "deterministic"))
+                        .collect()
+                }
+            }
+        } else {
+            template
+                .fields
+                .iter()
+                .map(|spec| extract_preview_field(db, doc, spec, "deterministic"))
+                .collect()
+        };
+
+        for field in extracted_fields {
+            if !field.found {
+                continue;
+            }
+
+            if let Some(existing_pos) = db
+                .extractions
+                .iter()
+                .position(|f| f.doc_id == doc.doc_id && f.field_key == field.field_key)
+            {
+                let existing_status = &db.extractions[existing_pos].review_status;
+                if matches!(
+                    existing_status,
+                    ReviewStatus::Approved | ReviewStatus::Overridden
+                ) {
+                    fields_preserved_human += 1;
+                    continue;
+                }
+
+                let new_field = build_extracted_field(doc, field, doc_live_succeeded, threshold);
+                db.extractions[existing_pos] = new_field;
+            } else {
+                let new_field = build_extracted_field(doc, field, doc_live_succeeded, threshold);
+                db.extractions.push(new_field);
+            }
+            fields_written += 1;
+        }
+
+        let has_needs_review = db
+            .extractions
+            .iter()
+            .any(|f| f.doc_id == doc.doc_id && f.review_status == ReviewStatus::NeedsReview);
+
+        if let Some(source) = db.sources.get_mut(idx) {
+            if doc_live_succeeded {
+                source.parse_level = ParseLevel::Level2Landmark;
+            }
+            source.status = if has_needs_review {
+                SourceStatus::ReviewNeeded
+            } else {
+                SourceStatus::Indexed
+            };
+        }
+
+        docs_processed += 1;
+    }
+
+    db.table_version += 1;
+
+    BatchRunResult {
+        template_id: template.id,
+        docs_processed,
+        fields_written,
+        fields_preserved_human,
+        origin: if any_live_success {
+            "landmark1".into()
+        } else {
+            "deterministic".into()
+        },
+        table_version: db.table_version,
+        error: first_error,
+    }
+}
+
+fn build_extracted_field(
+    doc: &SourceDocument,
+    field: PreviewFieldResult,
+    doc_live_succeeded: bool,
+    threshold: f32,
+) -> ExtractedField {
+    let origin = if doc_live_succeeded && field.origin == "landmark1" {
+        ExtractionOrigin::Landmark1
+    } else {
+        ExtractionOrigin::Deterministic
+    };
+    let review_status = if field.confidence < threshold {
+        ReviewStatus::NeedsReview
+    } else {
+        ReviewStatus::AutoApproved
+    };
+    let numeric_value = if field.data_type == "currency" || field.data_type == "number" {
+        parse_numeric_value(&field.value_normalized)
+            .or_else(|| parse_numeric_value(&field.value_raw))
+    } else {
+        None
+    };
+
+    ExtractedField {
+        extraction_id: format!("{}-{}", doc.doc_id, field.field_key),
+        doc_id: doc.doc_id.clone(),
+        filename: doc.filename.clone(),
+        field_key: field.field_key,
+        field_label: field.field_label,
+        value_raw: field.value_raw,
+        value_normalized: field.value_normalized,
+        numeric_value,
+        data_type: field.data_type,
+        page_number: field.page_number,
+        char_start: field.char_start,
+        char_end: field.char_end,
+        confidence: field.confidence,
+        origin,
+        review_status,
+        reviewed_by: None,
+        reviewed_at: None,
+        conflict_note: None,
+    }
+}
+
+fn parse_numeric_value(raw: &str) -> Option<f64> {
+    let cleaned: String = raw
+        .chars()
+        .filter(|c| c.is_ascii_digit() || *c == '.' || *c == '-')
+        .collect();
+    if cleaned.is_empty() {
+        return None;
+    }
+    cleaned.parse::<f64>().ok()
 }
 
 pub const INPUT_RATE_PER_MILLION_USD: f64 = 0.042;

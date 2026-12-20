@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use serde::{Deserialize, Serialize};
 
-use crate::services::store;
+use crate::services::{embeddings, store};
 use crate::support::lancelens::{GridRow, LanceLensDatabase, ReviewStatus};
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -67,6 +67,8 @@ pub struct AskResponse {
     pub requested_mode: AskMode,
     pub resolved_mode: AskMode,
     pub engine: String,
+    #[serde(default)]
+    pub embedding_provider: String,
     pub routing_reason: String,
     pub answer: String,
     pub sql_equivalent: Option<String>,
@@ -200,6 +202,7 @@ fn run_deterministic(
             requested_mode,
             resolved_mode: AskMode::Deterministic,
             engine: "deterministic_code".into(),
+            embedding_provider: "none".into(),
             routing_reason,
             answer,
             sql_equivalent: Some(
@@ -245,6 +248,7 @@ fn run_deterministic(
             requested_mode,
             resolved_mode: AskMode::Deterministic,
             engine: "deterministic_code".into(),
+            embedding_provider: "none".into(),
             routing_reason,
             answer,
             sql_equivalent: Some(
@@ -303,6 +307,7 @@ fn run_deterministic(
             requested_mode,
             resolved_mode: AskMode::Deterministic,
             engine: "deterministic_code".into(),
+            embedding_provider: "none".into(),
             routing_reason,
             answer,
             sql_equivalent: Some(
@@ -332,6 +337,7 @@ fn run_deterministic(
             requested_mode,
             resolved_mode: AskMode::Deterministic,
             engine: "deterministic_code".into(),
+            embedding_provider: "none".into(),
             routing_reason,
             answer,
             sql_equivalent: Some(
@@ -387,6 +393,7 @@ fn run_deterministic(
             requested_mode,
             resolved_mode: AskMode::Deterministic,
             engine: "deterministic_code".into(),
+            embedding_provider: "none".into(),
             routing_reason,
             answer,
             sql_equivalent: Some(
@@ -414,6 +421,7 @@ fn run_deterministic(
         requested_mode,
         resolved_mode: AskMode::Deterministic,
         engine: "deterministic_code".into(),
+        embedding_provider: "none".into(),
         routing_reason,
         answer,
         sql_equivalent: Some(
@@ -433,6 +441,8 @@ fn run_hybrid(
     routing_reason: String,
 ) -> AskResponse {
     let hits = store::search_chunks(db, query, 6);
+    let cache = embeddings::load_cache();
+    let query_vec = embeddings::embed_deterministic(query);
 
     if hits.is_empty() {
         return AskResponse {
@@ -440,6 +450,7 @@ fn run_hybrid(
             requested_mode,
             resolved_mode: AskMode::Hybrid,
             engine: "hybrid_rrf".into(),
+            embedding_provider: "lexical_hash_fallback".into(),
             routing_reason,
             answer: format!(
                 "No grounded document spans matched \"{query}\". Try searching by vendor, payment terms, liability cap, renewal notice, or switch to Auto Router."
@@ -451,11 +462,21 @@ fn run_hybrid(
         };
     }
 
+    let mut used_cached_embedding = false;
     let scored: Vec<(AskCitation, f32)> = hits
         .into_iter()
         .map(|hit| {
             let bm25_score = hit.score.clamp(0.0, 0.99);
-            let vector_sim_est = semantic_similarity_est(query, &hit.snippet);
+            let vector_sim_est = match cache.get(&hit.chunk_id) {
+                Some(cached) if cached.len() == query_vec.len() => {
+                    used_cached_embedding = true;
+                    embeddings::cosine_similarity(&query_vec, cached)
+                }
+                _ => {
+                    let chunk_vec = embeddings::embed_deterministic(&hit.snippet);
+                    embeddings::cosine_similarity(&query_vec, &chunk_vec)
+                }
+            };
             (
                 AskCitation {
                     chunk_id: hit.chunk_id,
@@ -474,6 +495,15 @@ fn run_hybrid(
             )
         })
         .collect();
+
+    let embedding_provider = if used_cached_embedding {
+        match db.settings.embedding_provider.as_str() {
+            "local_ollama" | "openai" | "voyage" => db.settings.embedding_provider.clone(),
+            _ => "lexical_hash_fallback".into(),
+        }
+    } else {
+        "lexical_hash_fallback".into()
+    };
 
     // Rank indices for Reciprocal Rank Fusion (k = 60).
     let mut bm25_order: Vec<usize> = (0..scored.len()).collect();
@@ -536,6 +566,7 @@ fn run_hybrid(
         requested_mode,
         resolved_mode: AskMode::Hybrid,
         engine: "hybrid_rrf".into(),
+        embedding_provider,
         routing_reason,
         answer,
         sql_equivalent: None,
@@ -543,44 +574,6 @@ fn run_hybrid(
         row_evidence: Vec::new(),
         citations,
     }
-}
-
-fn semantic_similarity_est(query: &str, text: &str) -> f32 {
-    let q_trigrams = char_trigrams(query);
-    let t_trigrams = char_trigrams(text);
-    if q_trigrams.is_empty() || t_trigrams.is_empty() {
-        return 0.0;
-    }
-
-    let intersection = q_trigrams.intersection(&t_trigrams).count() as f32;
-    let denom = ((q_trigrams.len() * t_trigrams.len()) as f32).sqrt();
-    if denom == 0.0 {
-        return 0.0;
-    }
-    ((intersection / denom) * 1.65).clamp(0.12, 0.96)
-}
-
-fn char_trigrams(input: &str) -> HashSet<String> {
-    let cleaned: Vec<char> = input
-        .to_lowercase()
-        .chars()
-        .filter(|c| c.is_alphanumeric() || c.is_whitespace())
-        .collect();
-    let mut out = HashSet::new();
-    if cleaned.len() < 3 {
-        let s: String = cleaned.into_iter().collect();
-        if !s.trim().is_empty() {
-            out.insert(s);
-        }
-        return out;
-    }
-    for window in cleaned.windows(3) {
-        let tri: String = window.iter().collect();
-        if !tri.trim().is_empty() {
-            out.insert(tri);
-        }
-    }
-    out
 }
 
 fn annual_value_evidence(rows: &[GridRow]) -> Vec<AskRowEvidence> {

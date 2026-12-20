@@ -13,12 +13,14 @@ pub fn routes(route: &mut Router) {
     route.get("/ask", ask::index);
     route.get("/schema", extractions::index);
     route.post("/schema/preview", extractions::preview);
+    route.post("/schema/run", extractions::run_batch);
     route.post("/schema/templates", extractions::store_template);
     route.post("/schema/templates/delete", extractions::destroy_template);
     route.get("/alerts", alerts::index);
     route.get("/playbooks", playbooks::index);
     route.get("/sources", sources::index);
     route.post("/sources", sources::store);
+    route.post("/sources/upload", sources::upload);
     route.post("/sources/gdrive/sync", gdrive_syncs::store);
     route.post("/sources/gdrive/tombstone", gdrive_syncs::destroy);
     route.get("/settings", settings::show);

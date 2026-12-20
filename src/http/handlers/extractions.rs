@@ -126,6 +126,13 @@ pub async fn store_template(Valid(input): Valid<CreateTemplateInput>) -> laravel
     ))
 }
 
+pub async fn run_batch(Valid(input): Valid<PreviewInput>) -> laravel::Result<Redirect> {
+    let mut db = store::load();
+    let _result = landmark::run_full_collection(&mut db, input.template_id.trim()).await;
+    let _ = store::save(&db);
+    Ok(Redirect::to("/"))
+}
+
 pub async fn destroy_template(Valid(input): Valid<DeleteTemplateInput>) -> laravel::Result<Redirect> {
     let _ = landmark::delete_custom_template(input.template_id.trim());
     Ok(Redirect::to("/schema"))
