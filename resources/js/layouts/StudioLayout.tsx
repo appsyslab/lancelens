@@ -6,6 +6,7 @@ import {
     Compass,
     Database,
     FolderUp,
+    History,
     Layers,
     Lock,
     MessageSquareText,
@@ -62,6 +63,12 @@ const navItems = [
         label: 'Sources',
         icon: FolderUp,
         match: (url: string) => url.startsWith('/sources'),
+    },
+    {
+        href: '/versions',
+        label: 'Versions',
+        icon: History,
+        match: (url: string) => url.startsWith('/versions'),
     },
     {
         href: '/settings',

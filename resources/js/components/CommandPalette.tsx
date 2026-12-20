@@ -6,6 +6,7 @@ import {
     Compass,
     CornerDownLeft,
     FolderUp,
+    History,
     MessageSquareText,
     Search,
     Settings,
@@ -71,6 +72,13 @@ const paletteItems: PaletteItem[] = [
         description: 'Manage indexed PDFs, Drive sync, and inline uploads',
         icon: FolderUp,
         keywords: 'upload ingest files documents drive',
+    },
+    {
+        href: '/versions',
+        label: 'Versions & LanceDB',
+        description: 'Inspect Arrow table snapshots and sync LanceDB',
+        icon: History,
+        keywords: 'time travel snapshots arrow lance sync versions',
     },
     {
         href: '/onboarding',

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { GDriveSyncCard } from '../../components/GDriveSyncCard';
+import { VectorIndexCard } from '../../components/VectorIndexCard';
 import { StudioLayout } from '../../layouts/StudioLayout';
 import type { SourceDocument, WorkspaceSettings } from '../../types/lancelens';
 import { formatBytes } from '../../types/lancelens';
@@ -319,6 +320,11 @@ export default function SourcesIndex({
                     <GDriveSyncCard
                         connected={settings.gdrive_connected}
                         folder={settings.gdrive_folder}
+                    />
+
+                    <VectorIndexCard
+                        provider={settings.embedding_provider}
+                        chunkCount={chunkCount}
                     />
 
                     <div className="overflow-hidden rounded-md border border-hairline bg-paper-white">

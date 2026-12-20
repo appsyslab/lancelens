@@ -106,5 +106,6 @@ pub async fn store(Valid(input): Valid<ReviewDecisionInput>) -> laravel::Result<
     }
 
     let _ = store::save(&db);
+    store::sync_to_lance(&db).await;
     Ok(Redirect::to("/review"))
 }

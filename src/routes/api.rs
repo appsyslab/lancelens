@@ -1,6 +1,7 @@
 use laravel::prelude::*;
 use serde_json::json;
 
+use crate::http::handlers::landmark_tests;
 use crate::services::{lance, store};
 
 #[laravel::query]
@@ -29,6 +30,8 @@ pub fn routes(route: &mut Router) {
             Err(err) => Json(json!({ "ok": false, "error": err.to_string() })),
         }
     });
+
+    route.post("/v1/landmark/test", landmark_tests::store);
 
     route.get("/v1/collections/default/records", async || {
         let db = store::load();

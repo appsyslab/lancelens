@@ -6,6 +6,8 @@ use laravel::http::client;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::support::lancelens::LanceLensDatabase;
+
 pub const EMBEDDING_DIM: usize = 64;
 const CACHE_PATH: &str = "storage/lancelens/embeddings.json";
 const OLLAMA_URL: &str = "http://127.0.0.1:11434/api/embeddings";
@@ -23,6 +25,16 @@ pub struct EmbeddingResult {
     pub provider: String,
     pub model: String,
     pub is_dense_live: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BackfillReport {
+    pub chunks_total: usize,
+    pub chunks_embedded: usize,
+    pub provider: String,
+    pub model: String,
+    pub used_live_dense: bool,
+    pub error: Option<String>,
 }
 
 pub async fn embed_text(text: &str, provider: &str) -> EmbeddingResult {
@@ -105,6 +117,43 @@ pub fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
     }
 
     (dot / denom).clamp(0.0, 1.0)
+}
+
+pub fn cache_count() -> usize {
+    load_cache().len()
+}
+
+pub async fn backfill_chunks(db: &LanceLensDatabase, provider: &str) -> BackfillReport {
+    let mut cache = load_cache();
+    let chunks_total = db.chunks.len();
+    let mut chunks_embedded = 0_usize;
+    let mut used_live_dense = false;
+    let mut reported_provider = FALLBACK_PROVIDER.to_string();
+    let mut reported_model = FALLBACK_MODEL.to_string();
+
+    for chunk in &db.chunks {
+        let result = embed_text(&chunk.text, provider).await;
+        if result.is_dense_live && !used_live_dense {
+            used_live_dense = true;
+            reported_provider = result.provider;
+            reported_model = result.model;
+        }
+        cache.insert(chunk.chunk_id.clone(), result.vector);
+        chunks_embedded += 1;
+    }
+
+    let error = save_cache(&cache)
+        .err()
+        .map(|err| format!("Failed to save embedding cache: {err}"));
+
+    BackfillReport {
+        chunks_total,
+        chunks_embedded,
+        provider: reported_provider,
+        model: reported_model,
+        used_live_dense,
+        error,
+    }
 }
 
 pub fn load_cache() -> HashMap<String, Vec<f32>> {

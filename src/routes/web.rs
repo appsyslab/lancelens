@@ -2,7 +2,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     alerts, ask, collections, extractions, gdrive_syncs, onboarding, playbooks, reviews, settings,
-    sources,
+    sources, vector_indexes, versions,
 };
 
 pub fn routes(route: &mut Router) {
@@ -23,6 +23,9 @@ pub fn routes(route: &mut Router) {
     route.post("/sources/upload", sources::upload);
     route.post("/sources/gdrive/sync", gdrive_syncs::store);
     route.post("/sources/gdrive/tombstone", gdrive_syncs::destroy);
+    route.post("/sources/vectors/build", vector_indexes::store);
+    route.get("/versions", versions::index);
+    route.post("/versions/sync", versions::sync);
     route.get("/settings", settings::show);
     route.post("/settings", settings::update);
 

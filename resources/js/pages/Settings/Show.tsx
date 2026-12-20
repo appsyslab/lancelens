@@ -1,11 +1,30 @@
 import { Head, router } from '@inertiajs/react';
-import { CheckCircle2, Lock, Save, Server, ShieldCheck, Sparkles } from 'lucide-react';
+import {
+    AlertCircle,
+    CheckCircle2,
+    Cloud,
+    Loader2,
+    Lock,
+    Save,
+    Server,
+    ShieldCheck,
+    Sparkles,
+} from 'lucide-react';
 import { useState } from 'react';
 import { StudioLayout } from '../../layouts/StudioLayout';
 import type { WorkspaceSettings } from '../../types/lancelens';
 
 interface Props {
     settings: WorkspaceSettings;
+}
+
+interface LandmarkTestResult {
+    ok: boolean;
+    configured: boolean;
+    endpoint: string;
+    latency_ms: number;
+    fields_found: number;
+    error: string | null;
 }
 
 export default function SettingsShow({ settings }: Props) {
@@ -15,6 +34,32 @@ export default function SettingsShow({ settings }: Props) {
     const [confidenceThreshold, setConfidenceThreshold] = useState(settings.confidence_threshold);
     const [landbaseKey, setLandbaseKey] = useState('');
     const [saving, setSaving] = useState(false);
+    const [testingKey, setTestingKey] = useState(false);
+    const [testResult, setTestResult] = useState<LandmarkTestResult | null>(null);
+
+    const testLandbaseKey = async () => {
+        setTestingKey(true);
+        setTestResult(null);
+        try {
+            const res = await fetch('/api/v1/landmark/test', {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+            });
+            const data = (await res.json()) as LandmarkTestResult;
+            setTestResult(data);
+        } catch (err) {
+            setTestResult({
+                ok: false,
+                configured: settings.landbase_configured,
+                endpoint: '',
+                latency_ms: 0,
+                fields_found: 0,
+                error: err instanceof Error ? err.message : 'Request failed',
+            });
+        } finally {
+            setTestingKey(false);
+        }
+    };
 
     const save = (e: React.FormEvent) => {
         e.preventDefault();
@@ -249,12 +294,27 @@ export default function SettingsShow({ settings }: Props) {
                             </select>
                         </label>
 
-                        <label className="flex flex-col gap-1.5">
-                            <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-                                <Sparkles className="h-3.5 w-3.5 text-navy" />
-                                Landbase API key (Landmark-1)
-                            </span>
+                        <div className="flex flex-col gap-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <label
+                                    htmlFor="landbase-api-key"
+                                    className="flex items-center gap-1.5 text-xs font-semibold text-ink"
+                                >
+                                    <Sparkles className="h-3.5 w-3.5 text-navy" />
+                                    Landbase API key (Landmark-1)
+                                </label>
+                                <button
+                                    type="button"
+                                    onClick={testLandbaseKey}
+                                    disabled={testingKey}
+                                    className="inline-flex items-center gap-1 rounded border border-hairline bg-stone px-2 py-0.5 text-[11px] font-semibold text-ink transition hover:border-navy hover:text-navy disabled:opacity-50"
+                                >
+                                    {testingKey && <Loader2 className="h-3 w-3 animate-spin" />}
+                                    {testingKey ? 'Testing...' : 'Test Landbase Key'}
+                                </button>
+                            </div>
                             <input
+                                id="landbase-api-key"
                                 type="password"
                                 value={landbaseKey}
                                 onChange={(e) => setLandbaseKey(e.target.value)}
@@ -265,7 +325,36 @@ export default function SettingsShow({ settings }: Props) {
                                 }
                                 className="w-full rounded border border-hairline bg-paper px-3 py-2 font-mono text-xs text-ink outline-none transition placeholder:text-ink-subtle focus:border-navy focus:bg-paper-white focus:ring-1 focus:ring-navy"
                             />
-                        </label>
+                            {testResult && (
+                                <div
+                                    className={`inline-flex flex-wrap items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] font-medium ${
+                                        testResult.ok
+                                            ? 'border-verified/25 bg-verified-tint text-verified'
+                                            : 'border-conflict/25 bg-conflict-tint text-conflict'
+                                    }`}
+                                >
+                                    {testResult.ok ? (
+                                        <>
+                                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                                            <span>
+                                                Verified ({testResult.latency_ms}ms ·{' '}
+                                                {testResult.fields_found} fields found)
+                                            </span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                                            <span>
+                                                {testResult.error ?? 'Key test failed'}
+                                                {testResult.latency_ms > 0
+                                                    ? ` (${testResult.latency_ms}ms)`
+                                                    : ''}
+                                            </span>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -328,6 +417,31 @@ export default function SettingsShow({ settings }: Props) {
                             Deterministic rule: extracted fields below this confidence score route
                             automatically to the Analyst Review Queue.
                         </p>
+                    </div>
+
+                    <div className="border-t border-hairline pt-4">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+                            <Cloud className="h-3.5 w-3.5 text-navy" />
+                            Google Drive OAuth Readiness
+                        </div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+                            Currently running the deterministic Changes API delta simulator. Set
+                            these environment variables to graduate to live Google Drive OAuth sync:
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                            {[
+                                'GOOGLE_CLIENT_ID',
+                                'GOOGLE_CLIENT_SECRET',
+                                'GOOGLE_REFRESH_TOKEN',
+                            ].map((envVar) => (
+                                <span
+                                    key={envVar}
+                                    className="rounded border border-hairline bg-stone px-2 py-0.5 font-mono text-[10px] font-medium text-ink"
+                                >
+                                    {envVar}
+                                </span>
+                            ))}
+                        </div>
                     </div>
                 </section>
 

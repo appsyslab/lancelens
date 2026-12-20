@@ -1,4 +1,6 @@
+use laravel::http::client;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::services::{parser, store};
 use crate::support::lancelens::LanceLensDatabase;
@@ -120,4 +122,59 @@ pub fn tombstone_document(db: &mut LanceLensDatabase, doc_id: &str) -> bool {
     }
 
     removed
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct OAuthStatus {
+    pub configured: bool,
+    pub has_client_id: bool,
+    pub has_client_secret: bool,
+    pub has_refresh_token: bool,
+    pub folder_id: Option<String>,
+}
+
+pub fn oauth_status() -> OAuthStatus {
+    let has_env = |key: &str| {
+        std::env::var(key)
+            .ok()
+            .is_some_and(|v| !v.trim().is_empty())
+    };
+    let has_client_id = has_env("GOOGLE_CLIENT_ID");
+    let has_client_secret = has_env("GOOGLE_CLIENT_SECRET");
+    let has_refresh_token = has_env("GOOGLE_REFRESH_TOKEN");
+    let folder_id = std::env::var("GOOGLE_DRIVE_FOLDER_ID")
+        .ok()
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty());
+
+    OAuthStatus {
+        configured: has_client_id && has_client_secret && has_refresh_token,
+        has_client_id,
+        has_client_secret,
+        has_refresh_token,
+        folder_id,
+    }
+}
+
+pub async fn list_changes_live(access_token: &str, page_token: &str) -> Result<Value, String> {
+    let url = format!(
+        "https://www.googleapis.com/drive/v3/changes?pageToken={page_token}&fields=newStartPageToken,changes(fileId,removed,file(id,name,mimeType,size,modifiedTime))"
+    );
+    let response = client::get(&url)
+        .token(access_token)
+        .accept_json()
+        .await
+        .map_err(|err| format!("Google Drive Changes API request failed: {err}"))?;
+
+    if !response.successful() {
+        return Err(format!(
+            "Google Drive API returned HTTP {}: {}",
+            response.status(),
+            response.text().chars().take(280).collect::<String>()
+        ));
+    }
+
+    response
+        .json()
+        .map_err(|err| format!("Invalid JSON from Google Drive API: {err}"))
 }
