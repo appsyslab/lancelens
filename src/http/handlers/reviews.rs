@@ -14,6 +14,14 @@ pub struct ReviewDecisionInput {
     pub value_normalized: Option<String>,
 }
 
+fn reviewer_name() -> String {
+    std::env::var("LANCELENS_ANALYST_NAME")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "Analyst".to_string())
+}
+
 pub async fn index() -> Page {
     let db = store::load();
     let items: Vec<_> = db
@@ -61,7 +69,7 @@ pub async fn store(Valid(input): Valid<ReviewDecisionInput>) -> laravel::Result<
                 field.review_status = ReviewStatus::Approved;
                 field.origin = ExtractionOrigin::HumanVerified;
                 field.confidence = 1.0;
-                field.reviewed_by = Some("Analyst".into());
+                field.reviewed_by = Some(reviewer_name());
                 field.reviewed_at = Some(now);
             }
             "override" => {
@@ -83,7 +91,7 @@ pub async fn store(Valid(input): Valid<ReviewDecisionInput>) -> laravel::Result<
                 field.origin = ExtractionOrigin::HumanVerified;
                 field.confidence = 1.0;
                 field.conflict_note = None;
-                field.reviewed_by = Some("Analyst".into());
+                field.reviewed_by = Some(reviewer_name());
                 field.reviewed_at = Some(now);
             }
             _ => {}

@@ -43,7 +43,14 @@ pub fn save_api_key(key: &str) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    fs::write(path, key.trim())
+    fs::write(&path, key.trim())?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let perms = fs::Permissions::from_mode(0o600);
+        fs::set_permissions(&path, perms)?;
+    }
+    Ok(())
 }
 
 pub async fn extract_live(

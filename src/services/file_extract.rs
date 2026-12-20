@@ -1,4 +1,54 @@
+use std::fs;
+use std::path::PathBuf;
+use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use crate::support::lancelens::INLINE_MAX_BYTES;
+
+static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
+
+struct TempFile(PathBuf);
+
+impl TempFile {
+    fn write(prefix: &str, ext: &str, bytes: &[u8]) -> Option<Self> {
+        let path = unique_temp_path(prefix, ext);
+        fs::write(&path, bytes).ok()?;
+        Some(Self(path))
+    }
+}
+
+impl Drop for TempFile {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
+}
+
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn create(prefix: &str) -> Option<Self> {
+        let path = unique_temp_path(prefix, "dir");
+        fs::create_dir_all(&path).ok()?;
+        Some(Self(path))
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn unique_temp_path(prefix: &str, ext: &str) -> PathBuf {
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let pid = std::process::id();
+    let seq = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+    std::env::temp_dir().join(format!("lancelens-{prefix}-{pid}-{nanos}-{seq}.{ext}"))
+}
 
 #[derive(Debug, Clone)]
 pub struct ExtractedFile {
@@ -109,10 +159,30 @@ fn mime_type_for(ext: &str) -> &'static str {
 
 fn extract_pdf(bytes: &[u8], mime_type: String, byte_size: u64) -> ExtractedFile {
     let page_count = count_pdf_pages(bytes).max(1);
-    let text = extract_pdf_text_tokens(bytes);
-    let readable_chars = text.chars().filter(|c| !c.is_whitespace()).count();
-    let chars_per_page = readable_chars as f64 / page_count as f64;
-    let needs_ocr = readable_chars < 40 || chars_per_page < 25.0;
+    let mut text = extract_pdf_text_tokens(bytes);
+    let mut needs_ocr = is_low_text_density(&text, page_count);
+
+    if needs_ocr {
+        if let Some(pdftotext_out) = extract_pdf_via_pdftotext(bytes) {
+            if !is_low_text_density(&pdftotext_out, page_count)
+                || readable_char_count(&pdftotext_out) > readable_char_count(&text)
+            {
+                text = pdftotext_out;
+                needs_ocr = is_low_text_density(&text, page_count);
+            }
+        }
+    }
+
+    if needs_ocr {
+        if let Some(ocr_out) = extract_pdf_via_tesseract(bytes) {
+            if !is_low_text_density(&ocr_out, page_count)
+                || readable_char_count(&ocr_out) > readable_char_count(&text)
+            {
+                text = ocr_out;
+                needs_ocr = is_low_text_density(&text, page_count);
+            }
+        }
+    }
 
     ExtractedFile {
         text,
@@ -122,6 +192,89 @@ fn extract_pdf(bytes: &[u8], mime_type: String, byte_size: u64) -> ExtractedFile
         ocr_warning: needs_ocr.then(|| SCANNED_PDF_WARNING.to_string()),
         byte_size,
     }
+}
+
+fn readable_char_count(text: &str) -> usize {
+    text.chars().filter(|c| !c.is_whitespace()).count()
+}
+
+fn is_low_text_density(text: &str, page_count: usize) -> bool {
+    let readable_chars = readable_char_count(text);
+    let chars_per_page = readable_chars as f64 / page_count.max(1) as f64;
+    readable_chars < 40 || chars_per_page < 25.0
+}
+
+fn extract_pdf_via_pdftotext(bytes: &[u8]) -> Option<String> {
+    let tmp = TempFile::write("pdf", "pdf", bytes)?;
+    let output = Command::new("pdftotext")
+        .arg(&tmp.0)
+        .arg("-")
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    (!text.is_empty()).then_some(text)
+}
+
+fn extract_pdf_via_tesseract(bytes: &[u8]) -> Option<String> {
+    let tmp_dir = TempDir::create("ocr")?;
+    let pdf_path = tmp_dir.0.join("input.pdf");
+    fs::write(&pdf_path, bytes).ok()?;
+
+    let img_prefix = tmp_dir.0.join("page");
+    let ppm_status = Command::new("pdftoppm")
+        .arg("-png")
+        .arg("-l")
+        .arg("3")
+        .arg(&pdf_path)
+        .arg(&img_prefix)
+        .output()
+        .ok()?;
+    if !ppm_status.status.success() {
+        return None;
+    }
+
+    let mut page_images: Vec<PathBuf> = fs::read_dir(&tmp_dir.0)
+        .ok()?
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.extension()
+                .and_then(|ext| ext.to_str())
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("png"))
+        })
+        .collect();
+    page_images.sort();
+    page_images.truncate(3);
+
+    if page_images.is_empty() {
+        return None;
+    }
+
+    let mut pages = Vec::new();
+    for img_path in page_images {
+        let ocr_output = match Command::new("tesseract")
+            .arg(&img_path)
+            .arg("stdout")
+            .output()
+        {
+            Ok(out) => out,
+            Err(_) => return None,
+        };
+        if ocr_output.status.success() {
+            let page_text = String::from_utf8_lossy(&ocr_output.stdout)
+                .trim()
+                .to_string();
+            if !page_text.is_empty() {
+                pages.push(page_text);
+            }
+        }
+    }
+
+    let combined = pages.join("\n\n").trim().to_string();
+    (!combined.is_empty()).then_some(combined)
 }
 
 fn count_pdf_pages(bytes: &[u8]) -> usize {
@@ -329,6 +482,18 @@ fn read_pdf_tj_array(bytes: &[u8], open_bracket: usize) -> Option<(String, usize
 fn extract_docx(bytes: &[u8], mime_type: String, byte_size: u64) -> ExtractedFile {
     let is_zip = bytes.starts_with(b"PK\x03\x04");
     if is_zip {
+        if let Some(unzipped_text) = extract_docx_via_unzip(bytes) {
+            let page_count = (unzipped_text.len() / 1600).max(1);
+            return ExtractedFile {
+                text: unzipped_text,
+                page_count,
+                mime_type,
+                needs_ocr: false,
+                ocr_warning: None,
+                byte_size,
+            };
+        }
+
         let wt_text = extract_uncompressed_wt_runs(bytes);
         if wt_text.chars().filter(|c| !c.is_whitespace()).count() >= 20 {
             let page_count = (wt_text.len() / 1600).max(1);
@@ -364,6 +529,63 @@ fn extract_docx(bytes: &[u8], mime_type: String, byte_size: u64) -> ExtractedFil
         ocr_warning: None,
         byte_size,
     }
+}
+
+fn extract_docx_via_unzip(bytes: &[u8]) -> Option<String> {
+    let tmp = TempFile::write("docx", "docx", bytes)?;
+    let output = Command::new("unzip")
+        .arg("-p")
+        .arg(&tmp.0)
+        .arg("word/document.xml")
+        .output()
+        .ok()?;
+    if !output.status.success() || output.stdout.is_empty() {
+        return None;
+    }
+    let xml = String::from_utf8_lossy(&output.stdout);
+    let text = strip_docx_xml(&xml);
+    (readable_char_count(&text) >= 10).then_some(text)
+}
+
+fn strip_docx_xml(xml: &str) -> String {
+    let with_breaks = xml
+        .replace("</w:p>", "\n\n")
+        .replace("</w:tr>", "\n\n")
+        .replace("<w:br/>", "\n")
+        .replace("<w:br />", "\n")
+        .replace("<w:tab/>", "\t")
+        .replace("<w:tab />", "\t");
+
+    let mut out = String::with_capacity(with_breaks.len());
+    let mut in_tag = false;
+
+    for ch in with_breaks.chars() {
+        if ch == '<' {
+            in_tag = true;
+            continue;
+        }
+        if ch == '>' && in_tag {
+            in_tag = false;
+            continue;
+        }
+        if !in_tag {
+            out.push(ch);
+        }
+    }
+
+    let decoded = decode_html_entities(&out);
+    let mut paragraphs = Vec::new();
+    for para in decoded.split("\n\n") {
+        let lines: Vec<String> = para
+            .lines()
+            .map(|line| line.split_whitespace().collect::<Vec<_>>().join(" "))
+            .filter(|line| !line.is_empty())
+            .collect();
+        if !lines.is_empty() {
+            paragraphs.push(lines.join("\n"));
+        }
+    }
+    paragraphs.join("\n\n")
 }
 
 fn extract_uncompressed_wt_runs(bytes: &[u8]) -> String {
@@ -507,5 +729,6 @@ fn decode_html_entities(s: &str) -> String {
         .replace("&lt;", "<")
         .replace("&gt;", ">")
         .replace("&quot;", "\"")
+        .replace("&apos;", "'")
         .replace("&#39;", "'")
 }

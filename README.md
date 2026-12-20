@@ -25,14 +25,15 @@ Built as a single full-stack **Laravel Rust** + **Inertia.js (React 19, TypeScri
 | **Lens Grid** | `/` | Spreadsheet over unstructured documents with deterministic KPI rollups, search/filters, cell-level provenance highlights, CSV export, and slide-over **Source ↔ Span Inspector** |
 | **Onboarding Walkthrough** | `/onboarding` | 3-step guided setup (*AI Engine Setup → Template or Single Doc → Schema & Corpus Run*) |
 | **Review Queue** | `/review` | Keyboard-driven triage (`J` / `K` navigate, `A` approve) for low-confidence fields and policy conflicts, with human override audit history |
-| **Schema Studio** | `/schema` | **6 starter templates** (*SaaS Contract, Invoice/PO, Vendor DPA, Employment Agreement, Commercial Lease, Research/Earnings Filing*), **custom template builder**, `$0.042/M` cost estimator, and **3-doc dry-run sandbox preview** (plus live Landmark-1 HTTP client when `LANDBASE_API_KEY` is set) |
-| **Ask & LanceDB Search** | `/ask` | Deterministic router sending quantitative questions to pure Rust math (showing the exact SQL-equivalent) and prose questions to hybrid search with a collapsible **Search Telemetry** panel and clickable span citations |
+| **Schema Studio** | `/schema` | **6 starter templates** (*SaaS Contract, Invoice/PO, Vendor DPA, Employment Agreement, Commercial Lease, Research/Earnings Filing*), **custom template builder**, `$0.042/M` cost estimator, **3-doc dry-run sandbox preview**, and **Run on Full Collection** (`POST /schema/run`, preserving human-verified fields) |
+| **Ask & LanceDB Search** | `/ask` | Deterministic router sending quantitative questions to pure Rust math (showing the exact SQL-equivalent) and prose questions to dense vector hybrid search (`Local Ollama` / `OpenAI` / `Voyage` + 64d fallback) with **Search Telemetry** and clickable span citations |
 | **Alerts** | `/alerts` | Zero-LLM deterministic rule engine (*High-Value Auto-Renewals, Liability Cap Below Policy, Open Conflicts, Q1 2027 Renewals*) |
 | **Playbooks** | `/playbooks` | One-click *Anomaly Check*, *Compare Matrix*, and *Executive Brief* views |
-| **Sources & Ingestion** | `/sources` | Level 1 deterministic ingestion (SHA-256 dedup, inline `< 5 MB` vs. URI `>= 5 MB` policy), simulated Google Drive incremental sync (`Docs→PDF`, `Sheets→CSV`, `Slides→DOCX`), and **atomic tombstone deletes** |
-| **Models & Keys** | `/settings` | Configure Level 1 vs. Level 2 Landbase Landmark-1 key, Local AI vs. BYOK providers, confidence threshold, and live **100% Local / External BYOK** privacy badge |
+| **Sources & Ingestion** | `/sources` | Drag-and-drop file upload (`.pdf`, `.docx`, `.md`, `.txt`, `.csv`, `.json`, `.html`) with scanned PDF OCR detection (`POST /sources/upload`), `VectorIndexCard` backfill (`POST /sources/vectors/build`), SHA-256 dedup, inline `< 5 MB` vs. URI `>= 5 MB` policy, Google Drive delta sync, and **atomic tombstone deletes** |
+| **Versions / Time Travel** | `/versions` | Real Arrow/LanceDB table inspector (`sources`, `extractions`, `chunks`) with row counts, table versions, engine status, and one-click **Sync to LanceDB** (`POST /versions/sync`) |
+| **Models & Keys** | `/settings` | Configure Level 1 vs. Level 2 Landbase Landmark-1 key (`0o600` file perms on Unix), one-click **Test Landbase Key** (`POST /api/v1/landmark/test`), Local AI vs. BYOK providers, Google Drive OAuth readiness checklist, confidence threshold, and live **100% Local / External BYOK** privacy badge |
 | **Global Command Palette** | `⌘K` / `Ctrl+K` | Fast keyboard navigation across every workspace view |
-| **Serving API** | `/api/v1/...` | `GET /api/version`, `GET /api/v1/lance/status`, `GET /api/v1/collections/default/records`, `GET /api/v1/collections/default/query?q=...` |
+| **Serving API** | `/api/v1/...` | `GET /api/version`, `GET /api/v1/lance/status`, `POST /api/v1/lance/sync`, `POST /api/v1/landmark/test`, `GET /api/v1/collections/default/records`, `GET /api/v1/collections/default/query?q=...` |
 
 ---
 
@@ -87,16 +88,19 @@ Visit **`http://127.0.0.1:8100`** (or **`http://127.0.0.1:8100/onboarding`** for
 
 ---
 
-## Honest Status & Next Milestones
+## Current Status & Verification
 
-This repository is an active MVP build. Today, the embedded `lancedb 0.42.1` crate is compiled and connected at `storage/lancelens/lance` (checked via `/api/v1/lance/status`), while the Lens Grid, Review Queue, and Ask views currently read/write a mirrored local store (`storage/lancelens/db.json`) so iteration stays fast.
+This repository ships an end-to-end working build through `cd0a4fc`:
+- **Real Arrow/LanceDB tables:** `sources`, `extractions`, and `chunks` synced into embedded `lancedb 0.42.1` at `storage/lancelens/lance`, inspectable in the `/versions` Time Travel UI and synced via `POST /versions/sync` / `POST /api/v1/lance/sync`. A mirrored local JSON snapshot (`storage/lancelens/db.json`) backs fast synchronous iteration.
+- **Multi-format file ingestion:** Drag-and-drop upload (`POST /sources/upload`) supporting `.pdf`, `.docx`, `.md`, `.txt`, `.csv`, `.json`, and `.html`, including low-density scanned PDF OCR detection.
+- **Dense vector embeddings:** Configurable `Local Ollama`, `OpenAI`, or `Voyage` embeddings with a deterministic 64-dimension fallback, plus one-click backfill via `VectorIndexCard` (`POST /sources/vectors/build`).
+- **Live Landmark-1 tooling & OAuth readiness:** One-click key smoke test (`POST /api/v1/landmark/test`), **Run on Full Collection** batch extraction (`POST /schema/run`) preserving human `Approved`/`Overridden` lineage, `0o600` Unix key file permissions, configurable analyst identity (`LANCELENS_ANALYST_NAME`), and a Google Drive OAuth readiness checklist (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`).
+- **Automated test suite:** Run `cargo test --test lancelens_core` (9 isolated in-memory tests covering hashing, inline/URI boundaries, Unicode chunking, multi-format extraction, embedding normalization & cosine similarity, idempotent atomic tombstones, deterministic alerts, human-lineage preservation, and Ask routing).
 
-**Next milestones toward product-market fit:**
-- Migrate `sources`, `extractions`, and `chunks` reads/writes directly into Arrow `RecordBatch` tables in LanceDB with native FTS + vector hybrid indexing.
-- Add real drag-and-drop **PDF / DOCX / XLSX** file parsing + low-text-density OCR detection.
-- Connect live **Google Drive OAuth + Changes API** incremental sync.
-- Verify and harden the live **Landbase Landmark-1** request/response contract against real production contracts.
-- Add encrypted workspace secret storage and user-scoped audit trails.
+**Next milestones:**
+- Wire live Google Drive OAuth token refresh + Changes API v3 polling directly into `/sources/gdrive/sync`.
+- Verify the live Landbase Landmark-1 request/response contract against production contracts.
+- Add encrypted workspace secret storage and full user-scoped RBAC audit trails.
 
 ---
 

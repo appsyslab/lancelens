@@ -4,12 +4,16 @@ use std::sync::Arc;
 
 use lancedb::Connection;
 use lancedb::arrow::arrow_array::{
-    Float32Array, Float64Array, RecordBatch, StringArray, UInt64Array,
+    Array, Float32Array, Float64Array, ListArray, RecordBatch, StringArray, UInt64Array,
 };
+use lancedb::arrow::arrow_buffer::OffsetBuffer;
 use lancedb::arrow::arrow_schema::{DataType, Field, Schema};
 use lancedb::database::CreateTableMode;
+use lancedb::query::ExecutableQuery;
+use laravel::stream::TryStreamExt;
 use serde::{Deserialize, Serialize};
 
+use crate::services::embeddings;
 use crate::support::lancelens::{
     DocumentChunk, ExtractedField, ExtractionOrigin, LanceLensDatabase, ParseLevel, ReviewStatus,
     SourceDocument, SourceStatus, StorageMode,
@@ -29,6 +33,15 @@ pub struct LanceTableDetail {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LanceSyncReport {
     pub tables: Vec<LanceTableDetail>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LanceSearchHit {
+    pub chunk_id: String,
+    pub doc_id: String,
+    pub filename: String,
+    pub text: String,
+    pub score: f32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -80,6 +93,81 @@ pub async fn delete_document_atomic(doc_id: &str) -> lancedb::Result<()> {
     }
 
     Ok(())
+}
+
+pub async fn search_chunks_native(
+    query_vec: &[f32],
+    limit: usize,
+) -> lancedb::Result<Vec<LanceSearchHit>> {
+    if query_vec.is_empty() || limit == 0 {
+        return Ok(Vec::new());
+    }
+
+    let conn = connect().await?;
+    let existing = conn.table_names().execute().await?;
+    if !existing.iter().any(|t| t == "chunks") {
+        return Ok(Vec::new());
+    }
+
+    let table = conn.open_table("chunks").execute().await?;
+    let batches: Vec<RecordBatch> = table.query().execute().await?.try_collect().await?;
+    let mut hits = Vec::new();
+
+    for batch in batches {
+        let Some(chunk_ids) = batch
+            .column_by_name("chunk_id")
+            .and_then(|c| c.as_any().downcast_ref::<StringArray>())
+        else {
+            continue;
+        };
+        let Some(doc_ids) = batch
+            .column_by_name("doc_id")
+            .and_then(|c| c.as_any().downcast_ref::<StringArray>())
+        else {
+            continue;
+        };
+        let Some(filenames) = batch
+            .column_by_name("filename")
+            .and_then(|c| c.as_any().downcast_ref::<StringArray>())
+        else {
+            continue;
+        };
+        let Some(texts) = batch
+            .column_by_name("text")
+            .and_then(|c| c.as_any().downcast_ref::<StringArray>())
+        else {
+            continue;
+        };
+        let Some(embeddings_col) = batch
+            .column_by_name("embedding")
+            .and_then(|c| c.as_any().downcast_ref::<ListArray>())
+        else {
+            continue;
+        };
+
+        for row in 0..batch.num_rows() {
+            if embeddings_col.is_null(row) {
+                continue;
+            }
+            let values = embeddings_col.value(row);
+            let Some(vec_arr) = values.as_any().downcast_ref::<Float32Array>() else {
+                continue;
+            };
+            let row_vec: Vec<f32> = (0..vec_arr.len()).map(|i| vec_arr.value(i)).collect();
+            let score = embeddings::cosine_similarity(query_vec, &row_vec);
+            hits.push(LanceSearchHit {
+                chunk_id: chunk_ids.value(row).to_string(),
+                doc_id: doc_ids.value(row).to_string(),
+                filename: filenames.value(row).to_string(),
+                text: texts.value(row).to_string(),
+                score,
+            });
+        }
+    }
+
+    hits.sort_by(|a, b| b.score.total_cmp(&a.score));
+    hits.truncate(limit);
+    Ok(hits)
 }
 
 pub async fn status() -> LanceStatus {
@@ -408,6 +496,37 @@ fn build_extractions_batch(extractions: &[ExtractedField]) -> lancedb::Result<Re
 }
 
 fn build_chunks_batch(chunks: &[DocumentChunk]) -> lancedb::Result<RecordBatch> {
+    let cache = embeddings::load_cache();
+    let vectors: Vec<Vec<f32>> = chunks
+        .iter()
+        .map(|c| {
+            cache
+                .get(&c.chunk_id)
+                .filter(|v| !v.is_empty())
+                .cloned()
+                .unwrap_or_else(|| embeddings::embed_deterministic(&c.text))
+        })
+        .collect();
+
+    let item_field = Arc::new(Field::new("item", DataType::Float32, true));
+    let mut flat_values = Vec::new();
+    let mut offsets = Vec::with_capacity(vectors.len() + 1);
+    offsets.push(0_i32);
+    for vec in &vectors {
+        flat_values.extend_from_slice(vec);
+        offsets.push(flat_values.len() as i32);
+    }
+
+    let embedding_dims = UInt64Array::from(
+        vectors.iter().map(|v| v.len() as u64).collect::<Vec<_>>(),
+    );
+    let embedding_array = ListArray::new(
+        item_field.clone(),
+        OffsetBuffer::new(offsets.into()),
+        Arc::new(Float32Array::from(flat_values)),
+        None,
+    );
+
     let schema = Arc::new(Schema::new(vec![
         Field::new("chunk_id", DataType::Utf8, false),
         Field::new("doc_id", DataType::Utf8, false),
@@ -416,6 +535,8 @@ fn build_chunks_batch(chunks: &[DocumentChunk]) -> lancedb::Result<RecordBatch> 
         Field::new("char_start", DataType::UInt64, false),
         Field::new("char_end", DataType::UInt64, false),
         Field::new("text", DataType::Utf8, false),
+        Field::new("embedding_dim", DataType::UInt64, false),
+        Field::new("embedding", DataType::List(item_field), true),
     ]));
 
     RecordBatch::try_new(
@@ -451,6 +572,8 @@ fn build_chunks_batch(chunks: &[DocumentChunk]) -> lancedb::Result<RecordBatch> 
             Arc::new(StringArray::from(
                 chunks.iter().map(|c| c.text.as_str()).collect::<Vec<_>>(),
             )),
+            Arc::new(embedding_dims),
+            Arc::new(embedding_array),
         ],
     )
     .map_err(|source| lancedb::Error::Arrow { source })
