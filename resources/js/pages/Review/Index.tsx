@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { AlertTriangle, Check, CheckCircle2, FileText, Pencil } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { HighlightedSource } from '../../components/HighlightedSource';
 import { StudioLayout } from '../../layouts/StudioLayout';
 import type { ExtractedField, SourceDocument } from '../../types/lancelens';
 
@@ -208,12 +209,12 @@ export default function ReviewIndex({ items, resolved, sources }: Props) {
                                         </span>
                                     </div>
                                     <div className="rounded-md border border-hairline bg-paper p-5 text-sm leading-7 whitespace-pre-wrap text-ink">
-                                        {activeSource.full_text.slice(0, current.char_start)}
-                                        <mark className="rounded-[2px] border-b-2 border-review bg-review-tint px-1 py-0.5 font-semibold text-ink">
-                                            {activeSource.full_text.slice(current.char_start, current.char_end) ||
-                                                current.value_raw}
-                                        </mark>
-                                        {activeSource.full_text.slice(current.char_end)}
+                                        <HighlightedSource
+                                            text={activeSource.full_text}
+                                            start={current.char_start}
+                                            end={current.char_end}
+                                            markClassName="rounded-[2px] border-b-2 border-review bg-review-tint px-1 py-0.5 font-semibold text-ink"
+                                        />
                                     </div>
                                 </div>
 

@@ -23,9 +23,15 @@ pub fn estimate_landmark_cost_usd(total_chars: usize) -> f64 {
     (approx_input_tokens / 1_000_000.0) * 0.042
 }
 
+/// Stored positions count Unicode characters, not bytes.
+pub fn char_offset(text: &str, byte_idx: usize) -> usize {
+    text[..byte_idx].chars().count()
+}
+
 pub fn chunk_text(doc_id: &str, filename: &str, text: &str, max_chars: usize) -> Vec<DocumentChunk> {
     let mut chunks = Vec::new();
     let mut cursor = 0;
+    let mut chars_before = 0;
     let mut idx = 1;
     let len = text.len();
 
@@ -40,23 +46,28 @@ pub fn chunk_text(doc_id: &str, filename: &str, text: &str, max_chars: usize) ->
         {
             end = cursor + rel_break;
         }
-        let slice = text[cursor..end].trim();
+        let untrimmed = &text[cursor..end];
+        let slice = untrimmed.trim();
+        let leading = untrimmed.chars().take_while(|c| c.is_whitespace()).count();
+        let char_start = chars_before + leading;
         if !slice.is_empty() {
             chunks.push(DocumentChunk {
                 chunk_id: format!("{doc_id}-c{idx}"),
                 doc_id: doc_id.to_string(),
                 filename: filename.to_string(),
                 page_number: (idx / 2).max(1),
-                char_start: cursor,
-                char_end: end,
+                char_start,
+                char_end: char_start + slice.chars().count(),
                 text: slice.to_string(),
             });
             idx += 1;
         }
+        chars_before += untrimmed.chars().count();
         cursor = end;
         while cursor < len && text[cursor..].starts_with(char::is_whitespace) {
             let ch_len = text[cursor..].chars().next().map_or(1, char::len_utf8);
             cursor += ch_len;
+            chars_before += 1;
         }
     }
 
@@ -79,8 +90,8 @@ pub fn extract_deterministic_fields(doc_id: &str, filename: &str, text: &str, ti
             numeric_value: num,
             data_type: "currency".into(),
             page_number: 1,
-            char_start: start,
-            char_end: end,
+            char_start: char_offset(text, start),
+            char_end: char_offset(text, end),
             confidence: 0.91,
             origin: ExtractionOrigin::Deterministic,
             review_status: ReviewStatus::NeedsReview,
@@ -103,8 +114,8 @@ pub fn extract_deterministic_fields(doc_id: &str, filename: &str, text: &str, ti
             numeric_value: None,
             data_type: "date".into(),
             page_number: 1,
-            char_start: start,
-            char_end: end,
+            char_start: char_offset(text, start),
+            char_end: char_offset(text, end),
             confidence: 0.89,
             origin: ExtractionOrigin::Deterministic,
             review_status: ReviewStatus::NeedsReview,
@@ -135,7 +146,7 @@ pub fn extract_deterministic_fields(doc_id: &str, filename: &str, text: &str, ti
         data_type: "string".into(),
         page_number: 1,
         char_start: 0,
-        char_end: text.len().min(48),
+        char_end: 0,
         confidence: 0.78,
         origin: ExtractionOrigin::Deterministic,
         review_status: ReviewStatus::NeedsReview,

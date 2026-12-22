@@ -49,63 +49,62 @@ pub async fn index() -> laravel::Result<Page> {
 }
 
 pub async fn store(Valid(input): Valid<ReviewDecisionInput>) -> laravel::Result<Redirect> {
-    let mut db = store::load()?;
     let now = laravel::now().to_string();
-    let mut target_doc_id = None;
+    let (db, ()) = store::update(|db| {
+        let mut target_doc_id = None;
 
-    if let Some(field) = db
-        .extractions
-        .iter_mut()
-        .find(|f| f.extraction_id == input.extraction_id)
-    {
-        target_doc_id = Some(field.doc_id.clone());
-        match input.action.as_str() {
-            "approve" => {
-                field.review_status = ReviewStatus::Approved;
-                field.origin = ExtractionOrigin::HumanVerified;
-                field.confidence = 1.0;
-                field.reviewed_by = Some(reviewer_name());
-                field.reviewed_at = Some(now);
-            }
-            "override" => {
-                if let Some(val) = input.value_normalized
-                    && !val.trim().is_empty()
-                {
-                    let cleaned = val.trim().to_string();
-                    if field.data_type == "currency"
-                        && let Ok(n) = cleaned.trim_start_matches('$').replace(',', "").parse::<f64>()
-                    {
-                        field.numeric_value = Some(n);
-                    }
-                    field.value_normalized = cleaned;
-                }
-                field.review_status = ReviewStatus::Overridden;
-                field.origin = ExtractionOrigin::HumanVerified;
-                field.confidence = 1.0;
-                field.conflict_note = None;
-                field.reviewed_by = Some(reviewer_name());
-                field.reviewed_at = Some(now);
-            }
-            _ => {}
-        }
-    }
-
-    if let Some(doc_id) = target_doc_id {
-        let still_needs_review = db
+        if let Some(field) = db
             .extractions
-            .iter()
-            .any(|f| f.doc_id == doc_id && f.review_status == ReviewStatus::NeedsReview);
-        if let Some(doc) = db.sources.iter_mut().find(|d| d.doc_id == doc_id) {
-            doc.status = if still_needs_review {
-                SourceStatus::ReviewNeeded
-            } else {
-                SourceStatus::Indexed
-            };
+            .iter_mut()
+            .find(|f| f.extraction_id == input.extraction_id)
+        {
+            target_doc_id = Some(field.doc_id.clone());
+            match input.action.as_str() {
+                "approve" => {
+                    field.review_status = ReviewStatus::Approved;
+                    field.origin = ExtractionOrigin::HumanVerified;
+                    field.confidence = 1.0;
+                    field.reviewed_by = Some(reviewer_name());
+                    field.reviewed_at = Some(now);
+                }
+                "override" => {
+                    if let Some(val) = input.value_normalized
+                        && !val.trim().is_empty()
+                    {
+                        let cleaned = val.trim().to_string();
+                        if field.data_type == "currency"
+                            && let Ok(n) = cleaned.trim_start_matches('$').replace(',', "").parse::<f64>()
+                        {
+                            field.numeric_value = Some(n);
+                        }
+                        field.value_normalized = cleaned;
+                    }
+                    field.review_status = ReviewStatus::Overridden;
+                    field.origin = ExtractionOrigin::HumanVerified;
+                    field.confidence = 1.0;
+                    field.conflict_note = None;
+                    field.reviewed_by = Some(reviewer_name());
+                    field.reviewed_at = Some(now);
+                }
+                _ => {}
+            }
         }
-        db.table_version += 1;
-    }
 
-    store::save(&db)?;
+        if let Some(doc_id) = target_doc_id {
+            let still_needs_review = db
+                .extractions
+                .iter()
+                .any(|f| f.doc_id == doc_id && f.review_status == ReviewStatus::NeedsReview);
+            if let Some(doc) = db.sources.iter_mut().find(|d| d.doc_id == doc_id) {
+                doc.status = if still_needs_review {
+                    SourceStatus::ReviewNeeded
+                } else {
+                    SourceStatus::Indexed
+                };
+            }
+            db.table_version += 1;
+        }
+    })?;
     store::sync_to_lance(&db).await;
     Ok(Redirect::to("/review"))
 }

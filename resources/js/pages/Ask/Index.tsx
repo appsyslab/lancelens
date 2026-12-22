@@ -13,6 +13,7 @@ import {
     X,
 } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
+import { HighlightedSource } from '../../components/HighlightedSource';
 import { StudioLayout } from '../../layouts/StudioLayout';
 import type { SourceDocument } from '../../types/lancelens';
 import { formatBytes } from '../../types/lancelens';
@@ -673,23 +674,14 @@ export default function AskIndex({
                                     )}
                                 </div>
                                 {activeSource ? (
-                                    (() => {
-                                        const text = activeSource.full_text;
-                                        const start = Math.max(0, Math.min(activeSpan.char_start, text.length));
-                                        const end = Math.max(start, Math.min(activeSpan.char_end, text.length));
-                                        const before = text.slice(0, start);
-                                        const match = text.slice(start, end);
-                                        const after = text.slice(end);
-                                        return (
-                                            <div className="rounded-md border border-hairline bg-paper p-4 text-sm leading-7 whitespace-pre-wrap text-ink-muted">
-                                                {before}
-                                                <mark className="rounded-sm bg-review-tint px-1 py-0.5 font-semibold text-ink ring-1 ring-review/35">
-                                                    {match || activeSpan.fallbackText}
-                                                </mark>
-                                                {after}
-                                            </div>
-                                        );
-                                    })()
+                                    <div className="rounded-md border border-hairline bg-paper p-4 text-sm leading-7 whitespace-pre-wrap text-ink-muted">
+                                        <HighlightedSource
+                                            text={activeSource.full_text}
+                                            start={activeSpan.char_start}
+                                            end={activeSpan.char_end}
+                                            markClassName="rounded-sm bg-review-tint px-1 py-0.5 font-semibold text-ink ring-1 ring-review/35"
+                                        />
+                                    </div>
                                 ) : (
                                     <div className="rounded-md border border-hairline bg-paper p-4 text-sm leading-7 whitespace-pre-wrap text-ink-muted">
                                         <mark className="rounded-sm bg-review-tint px-1 py-0.5 font-semibold text-ink ring-1 ring-review/35">

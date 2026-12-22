@@ -40,6 +40,7 @@ fn workspace(extraction_mode: &str, embedding_provider: &str) -> LanceLensDataba
             gdrive_folder: String::new(),
         },
         table_version: 1,
+        positions_in_characters: true,
     };
     store::ingest_document(
         &mut db,

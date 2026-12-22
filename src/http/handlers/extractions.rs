@@ -117,10 +117,9 @@ pub async fn store_template(Valid(input): Valid<CreateTemplateInput>) -> laravel
 }
 
 pub async fn run_batch(Valid(input): Valid<PreviewInput>) -> laravel::Result<Redirect> {
-    let mut db = store::load()?;
     let template = landmark::find_template(input.template_id.trim())?;
-    let run = landmark::run_full_collection(&mut db, &template).await;
-    store::save(&db)?;
+    let extracted = landmark::extract_collection(&store::load()?, &template).await;
+    let (_, run) = store::update(|db| landmark::apply_run(db, extracted))?;
 
     if let Some(error) = run.error {
         inertia::flash(

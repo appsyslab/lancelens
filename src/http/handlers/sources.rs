@@ -41,7 +41,6 @@ pub async fn index() -> laravel::Result<Page> {
 }
 
 pub async fn store(Valid(input): Valid<NewSourceInput>) -> laravel::Result<Redirect> {
-    let mut db = store::load()?;
     let filename = if input.filename.trim().is_empty() {
         "untitled_document.txt".to_string()
     } else {
@@ -50,14 +49,12 @@ pub async fn store(Valid(input): Valid<NewSourceInput>) -> laravel::Result<Redir
     let source_type = input.source_type.unwrap_or_else(|| "upload".into());
     let timestamp = "2026-12-18 12:35".to_string();
 
-    store::ingest_document(&mut db, filename, source_type, input.content, timestamp);
-    store::save(&db)?;
+    store::update(|db| store::ingest_document(db, filename, source_type, input.content, timestamp))?;
 
     Ok(Redirect::to("/sources"))
 }
 
 pub async fn upload(Valid(input): Valid<FileUploadInput>) -> laravel::Result<Redirect> {
-    let mut db = store::load()?;
     let filename = if input.filename.trim().is_empty() {
         "untitled_document.txt".to_string()
     } else {
@@ -68,32 +65,32 @@ pub async fn upload(Valid(input): Valid<FileUploadInput>) -> laravel::Result<Red
         file_extract::decode_base64(&input.content_base64).unwrap_or_else(|| input.content_base64.as_bytes().to_vec());
     let raw_hash = parser::content_hash(&raw_bytes);
 
-    if db.sources.iter().any(|s| s.content_hash == raw_hash) {
+    if store::load()?.sources.iter().any(|s| s.content_hash == raw_hash) {
         return Ok(Redirect::to("/sources"));
     }
 
     let extracted = file_extract::extract_bytes(&filename, &raw_bytes);
     let timestamp = "2026-12-18 12:35".to_string();
 
-    let doc = store::ingest_document(&mut db, filename, "upload".into(), extracted.text.clone(), timestamp);
+    store::update(|db| {
+        let doc = store::ingest_document(db, filename, "upload".into(), extracted.text.clone(), timestamp);
 
-    if let Some(entry) = db.sources.iter_mut().find(|s| s.doc_id == doc.doc_id) {
-        entry.content_hash = raw_hash;
-        entry.file_size_bytes = extracted.byte_size;
-        entry.storage_mode = parser::storage_mode_for(extracted.byte_size);
-        entry.page_count = extracted.page_count;
-        entry.mime_type = input
-            .mime_type
-            .map(|m| m.trim().to_string())
-            .filter(|m| !m.is_empty())
-            .unwrap_or(extracted.mime_type);
-        entry.error_message = extracted.ocr_warning;
-        if extracted.needs_ocr {
-            entry.status = SourceStatus::ReviewNeeded;
+        if let Some(entry) = db.sources.iter_mut().find(|s| s.doc_id == doc.doc_id) {
+            entry.content_hash = raw_hash;
+            entry.file_size_bytes = extracted.byte_size;
+            entry.storage_mode = parser::storage_mode_for(extracted.byte_size);
+            entry.page_count = extracted.page_count;
+            entry.mime_type = input
+                .mime_type
+                .map(|m| m.trim().to_string())
+                .filter(|m| !m.is_empty())
+                .unwrap_or(extracted.mime_type);
+            entry.error_message = extracted.ocr_warning;
+            if extracted.needs_ocr {
+                entry.status = SourceStatus::ReviewNeeded;
+            }
         }
-    }
-
-    store::save(&db)?;
+    })?;
 
     Ok(Redirect::to("/sources"))
 }

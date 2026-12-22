@@ -83,7 +83,7 @@ pub fn starter_prompts() -> Vec<String> {
         "How many contracts auto-renew and what are their renewal dates?".into(),
         "Which extractions have conflicts or need analyst review?".into(),
         "Compare liability cap clauses and policy alerts".into(),
-        "What are the payment terms and billing schedules for Acme and Northstar?".into(),
+        "What are the payment terms and billing schedules?".into(),
     ]
 }
 

@@ -1,5 +1,5 @@
 use app::services::landmark::{self, PreviewFieldResult, SchemaFieldSpec, SchemaTemplate};
-use app::services::{landmark_client, store};
+use app::services::{gdrive, landmark_client, store};
 use app::support::lancelens::{
     DEFAULT_CONFIDENCE_THRESHOLD, ExtractionOrigin, LanceLensDatabase, ReviewStatus, WorkspaceSettings,
 };
@@ -138,6 +138,7 @@ async fn a_date_that_can_be_read_two_ways_goes_to_review(_app: Application) {
         chunks: Vec::new(),
         settings: settings(),
         table_version: 1,
+        positions_in_characters: true,
     };
     store::ingest_document(
         &mut db,
@@ -250,6 +251,7 @@ fn contract_workspace() -> LanceLensDatabase {
         chunks: Vec::new(),
         settings: settings(),
         table_version: 1,
+        positions_in_characters: true,
     };
     let text = "Vendor: Acme Test. Annual fee: $10,000 billed annually Net 30. Renewal Date: 2027-01-01.";
     store::ingest_document(
@@ -301,4 +303,50 @@ async fn a_failed_run_keeps_earlier_landmark_values(_app: Application) {
         .unwrap();
     assert_eq!(value.origin, ExtractionOrigin::Landmark1);
     assert_eq!(value.review_status, ReviewStatus::AutoApproved);
+}
+
+#[laravel::test(app = app_with_key)]
+async fn a_long_run_keeps_changes_made_while_it_was_running(_app: Application) {
+    let mut db = contract_workspace();
+    let doomed = store::ingest_document(
+        &mut db,
+        "old.txt".into(),
+        "upload".into(),
+        "Old".into(),
+        "2026-12-21".into(),
+    );
+    let template = template(&[("annual_value", "currency")]);
+    let answer = json!({ "answers": { "annual_value": bound(json!(10_000), 0, 3) } });
+    let _http = client::fake().with("api.landbase.com/*", answer);
+
+    let run = landmark::extract_collection(&db, &template).await;
+
+    let reviewed = db
+        .extractions
+        .iter_mut()
+        .find(|field| field.field_key == "annual_value")
+        .unwrap();
+    reviewed.value_normalized = "$12,000".into();
+    reviewed.review_status = ReviewStatus::Overridden;
+    gdrive::tombstone_document(&mut db, &doomed.doc_id);
+    store::ingest_document(
+        &mut db,
+        "new.txt".into(),
+        "upload".into(),
+        "New".into(),
+        "2026-12-21".into(),
+    );
+
+    let result = landmark::apply_run(&mut db, run);
+
+    assert_eq!(result.fields_preserved_human, 1);
+    assert_eq!(db.sources.len(), 2);
+    assert!(db.sources.iter().any(|doc| doc.filename == "new.txt"));
+    assert!(db.extractions.iter().all(|field| field.doc_id != doomed.doc_id));
+    let value = db
+        .extractions
+        .iter()
+        .find(|field| field.field_key == "annual_value")
+        .unwrap();
+    assert_eq!(value.value_normalized, "$12,000");
 }

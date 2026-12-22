@@ -177,4 +177,7 @@ pub struct LanceLensDatabase {
     pub chunks: Vec<DocumentChunk>,
     pub settings: WorkspaceSettings,
     pub table_version: u64,
+    /// Older workspaces stored some positions as bytes. They are converted once, on load.
+    #[serde(default)]
+    pub positions_in_characters: bool,
 }
