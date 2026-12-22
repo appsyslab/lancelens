@@ -1,9 +1,12 @@
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+
+use laravel::prelude::*;
 
 use serde::{Deserialize, Serialize};
 
 use crate::config::services::Landbase;
+use crate::services::json_file::{self, JsonFileError};
 use crate::services::landmark_client;
 use crate::services::outbound::{self, Service};
 use crate::support::lancelens::{
@@ -65,20 +68,19 @@ pub fn is_live(settings: &WorkspaceSettings) -> bool {
 
 pub async fn preview_extraction_live(
     db: &LanceLensDatabase,
-    template_id: &str,
+    template: &SchemaTemplate,
     max_docs: usize,
 ) -> (LandmarkPreviewResponse, Option<String>) {
-    let mut preview = preview_extraction(db, template_id, max_docs);
+    let mut preview = preview_extraction(db, template, max_docs);
     if !is_live(&db.settings) {
         return (preview, None);
     }
 
-    let template = find_template(template_id);
     let mut first_error = None;
     let mut any_live_success = false;
 
     for doc in &mut preview.docs {
-        match landmark_client::extract(&db.settings, &doc.snippet_text, &template).await {
+        match landmark_client::extract(&db.settings, &doc.snippet_text, template).await {
             Ok(fields) => {
                 doc.fields = fields;
                 any_live_success = true;
@@ -105,6 +107,7 @@ pub async fn preview_extraction_live(
 pub struct BatchRunResult {
     pub template_id: String,
     pub docs_processed: usize,
+    pub docs_failed: usize,
     pub fields_written: usize,
     pub fields_preserved_human: usize,
     pub origin: String,
@@ -112,15 +115,12 @@ pub struct BatchRunResult {
     pub error: Option<String>,
 }
 
-pub async fn run_full_collection(db: &mut LanceLensDatabase, template_id: &str) -> BatchRunResult {
-    run_template(db, &find_template(template_id)).await
-}
-
-pub async fn run_template(db: &mut LanceLensDatabase, template: &SchemaTemplate) -> BatchRunResult {
+pub async fn run_full_collection(db: &mut LanceLensDatabase, template: &SchemaTemplate) -> BatchRunResult {
     let live = is_live(&db.settings);
     let threshold = db.settings.confidence_threshold;
 
     let mut docs_processed = 0_usize;
+    let mut docs_failed = 0_usize;
     let mut fields_written = 0_usize;
     let mut fields_preserved_human = 0_usize;
     let mut any_live_success = false;
@@ -138,6 +138,7 @@ pub async fn run_template(db: &mut LanceLensDatabase, template: &SchemaTemplate)
                     fields
                 }
                 Err(err) => {
+                    docs_failed += 1;
                     if first_error.is_none() {
                         first_error = Some(err);
                     }
@@ -169,6 +170,10 @@ pub async fn run_template(db: &mut LanceLensDatabase, template: &SchemaTemplate)
                 let existing_status = &db.extractions[existing_pos].review_status;
                 if matches!(existing_status, ReviewStatus::Approved | ReviewStatus::Overridden) {
                     fields_preserved_human += 1;
+                    continue;
+                }
+                let replaces_landmark = db.extractions[existing_pos].origin == ExtractionOrigin::Landmark1;
+                if replaces_landmark && !doc_live_succeeded {
                     continue;
                 }
 
@@ -205,6 +210,7 @@ pub async fn run_template(db: &mut LanceLensDatabase, template: &SchemaTemplate)
     BatchRunResult {
         template_id: template.id.clone(),
         docs_processed,
+        docs_failed,
         fields_written,
         fields_preserved_human,
         origin: if any_live_success {
@@ -228,7 +234,11 @@ fn build_extracted_field(
     } else {
         ExtractionOrigin::Deterministic
     };
-    let review_status = if field.confidence < threshold || field.note.is_some() {
+    let review_note = match origin {
+        ExtractionOrigin::Landmark1 => field.note,
+        _ => Some("This is a local guess. Check it against the document.".into()),
+    };
+    let review_status = if field.confidence < threshold || review_note.is_some() {
         ReviewStatus::NeedsReview
     } else {
         ReviewStatus::AutoApproved
@@ -257,7 +267,8 @@ fn build_extracted_field(
         review_status,
         reviewed_by: None,
         reviewed_at: None,
-        conflict_note: field.note,
+        conflict_note: None,
+        review_note,
     }
 }
 
@@ -617,67 +628,55 @@ pub fn starter_templates() -> Vec<SchemaTemplate> {
     ]
 }
 
-pub fn load_all_templates() -> Vec<SchemaTemplate> {
+pub fn load_all_templates() -> Result<Vec<SchemaTemplate>, JsonFileError> {
     let mut templates = starter_templates();
-    if let Ok(raw) = fs::read_to_string(CUSTOM_TEMPLATES_PATH)
-        && let Ok(mut custom) = serde_json::from_str::<Vec<SchemaTemplate>>(&raw)
-    {
-        for t in &mut custom {
-            t.is_custom = true;
-        }
-        templates.extend(custom);
-    }
-    templates
+    templates.extend(load_custom_templates(Path::new(CUSTOM_TEMPLATES_PATH))?);
+    Ok(templates)
 }
 
-pub fn save_custom_template(mut template: SchemaTemplate) -> std::io::Result<SchemaTemplate> {
-    let path = PathBuf::from(CUSTOM_TEMPLATES_PATH);
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
+fn load_custom_templates(path: &Path) -> Result<Vec<SchemaTemplate>, JsonFileError> {
+    let mut custom: Vec<SchemaTemplate> = json_file::read(path)?.unwrap_or_default();
+    for template in &mut custom {
+        template.is_custom = true;
     }
-    let mut custom: Vec<SchemaTemplate> = fs::read_to_string(&path)
-        .ok()
-        .and_then(|raw| serde_json::from_str(&raw).ok())
-        .unwrap_or_default();
+    Ok(custom)
+}
 
+pub fn save_custom_template(template: SchemaTemplate) -> Result<(), JsonFileError> {
+    save_custom_template_to(Path::new(CUSTOM_TEMPLATES_PATH), template)
+}
+
+pub fn save_custom_template_to(path: &Path, mut template: SchemaTemplate) -> Result<(), JsonFileError> {
+    let mut custom = load_custom_templates(path)?;
     template.is_custom = true;
     custom.retain(|t| t.id != template.id);
-    custom.insert(0, template.clone());
-
-    let json = serde_json::to_string_pretty(&custom).expect("serialize custom templates");
-    fs::write(path, json)?;
-    Ok(template)
+    custom.insert(0, template);
+    json_file::write(path, &custom)
 }
 
-pub fn delete_custom_template(template_id: &str) -> std::io::Result<bool> {
-    let path = PathBuf::from(CUSTOM_TEMPLATES_PATH);
-    let mut custom: Vec<SchemaTemplate> = fs::read_to_string(&path)
-        .ok()
-        .and_then(|raw| serde_json::from_str(&raw).ok())
-        .unwrap_or_default();
-
+pub fn delete_custom_template(template_id: &str) -> Result<(), JsonFileError> {
+    let path = Path::new(CUSTOM_TEMPLATES_PATH);
+    let mut custom = load_custom_templates(path)?;
     let before = custom.len();
     custom.retain(|t| t.id != template_id);
     if custom.len() == before {
-        return Ok(false);
+        return Ok(());
     }
-
-    let json = serde_json::to_string_pretty(&custom).expect("serialize custom templates");
-    fs::write(path, json)?;
-    Ok(true)
+    json_file::write(path, &custom)
 }
 
-pub fn find_template(template_id: &str) -> SchemaTemplate {
-    let templates = load_all_templates();
-    templates
-        .iter()
+pub fn find_template(template_id: &str) -> laravel::Result<SchemaTemplate> {
+    load_all_templates()?
+        .into_iter()
         .find(|t| t.id == template_id)
-        .cloned()
-        .unwrap_or_else(|| templates.into_iter().next().expect("starter templates non-empty"))
+        .or_abort(404)
 }
 
-pub fn preview_extraction(db: &LanceLensDatabase, template_id: &str, max_docs: usize) -> LandmarkPreviewResponse {
-    let template = find_template(template_id);
+pub fn preview_extraction(
+    db: &LanceLensDatabase,
+    template: &SchemaTemplate,
+    max_docs: usize,
+) -> LandmarkPreviewResponse {
     let limit = if max_docs == 0 { DEFAULT_PREVIEW_DOCS } else { max_docs };
     let origin = "simulated_preview";
 
@@ -710,8 +709,8 @@ pub fn preview_extraction(db: &LanceLensDatabase, template_id: &str, max_docs: u
     let collection_chars: usize = db.sources.iter().map(|s| s.full_text.chars().count()).sum();
 
     LandmarkPreviewResponse {
-        template_id: template.id,
-        template_name: template.name,
+        template_id: template.id.clone(),
+        template_name: template.name.clone(),
         origin: origin.into(),
         landbase_configured: db.settings.landbase_configured,
         docs_previewed: docs.len(),

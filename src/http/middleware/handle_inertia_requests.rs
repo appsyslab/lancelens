@@ -8,7 +8,10 @@ pub struct HandleInertiaRequests;
 
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
-        let db = store::load();
+        // The page itself reports an unreadable workspace, and that error page also needs these props.
+        let Ok(db) = store::load() else {
+            return Ok(props! { name => "LanceLens" });
+        };
         let review_count = db
             .extractions
             .iter()

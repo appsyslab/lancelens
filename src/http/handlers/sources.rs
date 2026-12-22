@@ -24,12 +24,12 @@ pub struct FileUploadInput {
     pub mime_type: Option<String>,
 }
 
-pub async fn index() -> Page {
-    let db = store::load();
+pub async fn index() -> laravel::Result<Page> {
+    let db = store::load()?;
     let total_chars: usize = db.sources.iter().map(|s| s.full_text.len()).sum();
     let estimated_landmark_cost = parser::estimate_landmark_cost_usd(total_chars);
 
-    inertia::render(
+    Ok(inertia::render(
         "Sources/Index",
         props! {
             sources => db.sources,
@@ -37,11 +37,11 @@ pub async fn index() -> Page {
             settings => db.settings,
             estimatedLandmarkCost => estimated_landmark_cost,
         },
-    )
+    ))
 }
 
 pub async fn store(Valid(input): Valid<NewSourceInput>) -> laravel::Result<Redirect> {
-    let mut db = store::load();
+    let mut db = store::load()?;
     let filename = if input.filename.trim().is_empty() {
         "untitled_document.txt".to_string()
     } else {
@@ -51,13 +51,13 @@ pub async fn store(Valid(input): Valid<NewSourceInput>) -> laravel::Result<Redir
     let timestamp = "2026-12-18 12:35".to_string();
 
     store::ingest_document(&mut db, filename, source_type, input.content, timestamp);
-    let _ = store::save(&db);
+    store::save(&db)?;
 
     Ok(Redirect::to("/sources"))
 }
 
 pub async fn upload(Valid(input): Valid<FileUploadInput>) -> laravel::Result<Redirect> {
-    let mut db = store::load();
+    let mut db = store::load()?;
     let filename = if input.filename.trim().is_empty() {
         "untitled_document.txt".to_string()
     } else {
@@ -93,7 +93,7 @@ pub async fn upload(Valid(input): Valid<FileUploadInput>) -> laravel::Result<Red
         }
     }
 
-    let _ = store::save(&db);
+    store::save(&db)?;
 
     Ok(Redirect::to("/sources"))
 }

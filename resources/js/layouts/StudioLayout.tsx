@@ -80,6 +80,7 @@ const navItems = [
 
 export function StudioLayout({ children, title, subtitle, actions }: StudioLayoutProps) {
     const page = usePage<SharedProps>();
+    const { warning } = page.flash;
     const url = page.url;
     const reviewCount = page.props.reviewCount ?? 0;
     const privacyMode = page.props.privacyMode ?? 'local_only';
@@ -196,7 +197,17 @@ export function StudioLayout({ children, title, subtitle, actions }: StudioLayou
                     </div>
                 </header>
 
-                <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6">{children}</main>
+                <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6">
+                    {typeof warning === 'string' && (
+                        <div
+                            role="alert"
+                            className="mb-5 rounded-md border border-conflict/25 bg-conflict-tint px-4 py-3 text-xs text-conflict-ink"
+                        >
+                            {warning}
+                        </div>
+                    )}
+                    {children}
+                </main>
             </div>
 
             <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />

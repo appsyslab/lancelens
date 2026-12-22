@@ -16,20 +16,20 @@ pub struct UpdateSettingsInput {
     pub landbase_api_key: Option<String>,
 }
 
-pub async fn show() -> Page {
-    let mut db = store::load();
+pub async fn show() -> laravel::Result<Page> {
+    let mut db = store::load()?;
     db.settings.landbase_configured = landmark::is_configured();
 
-    inertia::render(
+    Ok(inertia::render(
         "Settings/Show",
         props! {
             settings => db.settings,
         },
-    )
+    ))
 }
 
 pub async fn update(Valid(input): Valid<UpdateSettingsInput>) -> laravel::Result<Redirect> {
-    let mut db = store::load();
+    let mut db = store::load()?;
     db.settings.extraction_mode = input.extraction_mode;
     db.settings.embedding_provider = input.embedding_provider;
     db.settings.synthesis_provider = input.synthesis_provider;
@@ -38,7 +38,7 @@ pub async fn update(Valid(input): Valid<UpdateSettingsInput>) -> laravel::Result
     if let Some(key) = input.landbase_api_key
         && !key.trim().is_empty()
     {
-        let _ = landmark::save_api_key(&key);
+        landmark::save_api_key(&key)?;
     }
     db.settings.landbase_configured = landmark::is_configured();
 
@@ -48,6 +48,6 @@ pub async fn update(Valid(input): Valid<UpdateSettingsInput>) -> laravel::Result
         "external_byok".into()
     };
 
-    let _ = store::save(&db);
+    store::save(&db)?;
     Ok(Redirect::to("/settings"))
 }

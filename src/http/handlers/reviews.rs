@@ -22,8 +22,8 @@ fn reviewer_name() -> String {
         .unwrap_or_else(|| "Analyst".to_string())
 }
 
-pub async fn index() -> Page {
-    let db = store::load();
+pub async fn index() -> laravel::Result<Page> {
+    let db = store::load()?;
     let items: Vec<_> = db
         .extractions
         .iter()
@@ -38,18 +38,18 @@ pub async fn index() -> Page {
         .cloned()
         .collect();
 
-    inertia::render(
+    Ok(inertia::render(
         "Review/Index",
         props! {
             items,
             resolved,
             sources => db.sources,
         },
-    )
+    ))
 }
 
 pub async fn store(Valid(input): Valid<ReviewDecisionInput>) -> laravel::Result<Redirect> {
-    let mut db = store::load();
+    let mut db = store::load()?;
     let now = laravel::now().to_string();
     let mut target_doc_id = None;
 
@@ -105,7 +105,7 @@ pub async fn store(Valid(input): Valid<ReviewDecisionInput>) -> laravel::Result<
         db.table_version += 1;
     }
 
-    let _ = store::save(&db);
+    store::save(&db)?;
     store::sync_to_lance(&db).await;
     Ok(Redirect::to("/review"))
 }

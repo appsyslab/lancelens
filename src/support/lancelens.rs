@@ -81,6 +81,9 @@ pub struct ExtractedField {
     pub reviewed_by: Option<String>,
     pub reviewed_at: Option<String>,
     pub conflict_note: Option<String>,
+    /// Why a person should check this value. Only relevant while it needs review.
+    #[serde(default)]
+    pub review_note: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

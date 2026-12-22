@@ -41,6 +41,7 @@ export interface ExtractedField {
     reviewed_by: string | null;
     reviewed_at: string | null;
     conflict_note: string | null;
+    review_note?: string | null;
 }
 
 export interface GridRow {

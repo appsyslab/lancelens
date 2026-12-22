@@ -1,8 +1,8 @@
-use std::fs;
-use std::path::PathBuf;
+use std::path::Path;
 
 use uuid::Uuid;
 
+use crate::services::json_file::{self, JsonFileError};
 use crate::services::parser;
 use crate::support::lancelens::{
     DEFAULT_CONFIDENCE_THRESHOLD, ExtractedField, ExtractionOrigin, GridRow, GridSummary, LanceLensDatabase,
@@ -11,25 +11,22 @@ use crate::support::lancelens::{
 
 const STORE_PATH: &str = "storage/lancelens/db.json";
 
-pub fn load() -> LanceLensDatabase {
-    let path = PathBuf::from(STORE_PATH);
-    if let Ok(raw) = fs::read_to_string(&path)
-        && let Ok(db) = serde_json::from_str::<LanceLensDatabase>(&raw)
-    {
-        return db;
-    }
-    let seeded = seed_database();
-    let _ = save(&seeded);
-    seeded
+pub fn load() -> Result<LanceLensDatabase, JsonFileError> {
+    load_from(Path::new(STORE_PATH))
 }
 
-pub fn save(db: &LanceLensDatabase) -> std::io::Result<()> {
-    let path = PathBuf::from(STORE_PATH);
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
+pub fn save(db: &LanceLensDatabase) -> Result<(), JsonFileError> {
+    json_file::write(Path::new(STORE_PATH), db)
+}
+
+/// Sample contracts are only created when there is no workspace yet.
+pub fn load_from(path: &Path) -> Result<LanceLensDatabase, JsonFileError> {
+    if let Some(db) = json_file::read(path)? {
+        return Ok(db);
     }
-    let json = serde_json::to_string_pretty(db).expect("serialize LanceLens database");
-    fs::write(path, json)
+    let seeded = seed_database();
+    json_file::write(path, &seeded)?;
+    Ok(seeded)
 }
 
 pub async fn sync_to_lance(db: &LanceLensDatabase) {
@@ -279,6 +276,7 @@ fn make_field(
         reviewed_by: (review_status == ReviewStatus::Approved).then(|| "Sarah Chen".into()),
         reviewed_at: (review_status == ReviewStatus::Approved).then(|| "2026-12-17 16:40".into()),
         conflict_note: conflict_note.map(str::to_string),
+        review_note: None,
     }
 }
 

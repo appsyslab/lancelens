@@ -57,6 +57,7 @@ fn make_field(
         reviewed_by: None,
         reviewed_at: None,
         conflict_note: conflict_note.map(str::to_string),
+        review_note: None,
     }
 }
 
@@ -405,7 +406,7 @@ async fn landmark_batch_preserves_approved_and_overridden_fields() {
     let mut db = sample_db();
     let before_version = db.table_version;
 
-    let result = landmark::run_full_collection(&mut db, "saas_contract").await;
+    let result = landmark::run_full_collection(&mut db, &landmark::find_template("saas_contract").unwrap()).await;
 
     assert_eq!(result.docs_processed, 2);
     assert!(result.fields_preserved_human >= 2);

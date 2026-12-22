@@ -87,6 +87,7 @@ pub fn extract_deterministic_fields(doc_id: &str, filename: &str, text: &str, ti
             reviewed_by: None,
             reviewed_at: Some(timestamp.to_string()),
             conflict_note: None,
+            review_note: None,
         });
     }
 
@@ -110,6 +111,7 @@ pub fn extract_deterministic_fields(doc_id: &str, filename: &str, text: &str, ti
             reviewed_by: None,
             reviewed_at: Some(timestamp.to_string()),
             conflict_note: None,
+            review_note: None,
         });
     }
 
@@ -140,6 +142,7 @@ pub fn extract_deterministic_fields(doc_id: &str, filename: &str, text: &str, ti
         reviewed_by: None,
         reviewed_at: Some(timestamp.to_string()),
         conflict_note: None,
+        review_note: None,
     });
 
     fields
