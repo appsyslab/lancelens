@@ -1,0 +1,296 @@
+[
+    {
+        "file": "certificates/certificate_03.pdf",
+        "text": "PROOF OF LIABILITY COVER\nInsured: Copperline Electrical Ltd\nInsurer: Tidewater Assurance Example\nCOVER POLICY NUMBER POLICY EFF POLICY EXP EACH OCCURRENCE\nGeneral liability GL-27077 10/05/2026 10/05/2027 $500,000\nAutomobile AU-58108 11/19/2026 11/19/2027 $750,000\nGeneral aggregate (general liability): $1,000,000\nCertificate holder: Westhaven Example Corp, 100 Example Street, Westhaven\nMADE-UP TEST DOCUMENT - page 1 of 1",
+        "response": {
+            "id": "recorded",
+            "model": "landmark-1",
+            "model_release": "rel_c21a1808d824090c8f37e8fd3a61a1a4",
+            "answers": {
+                "insured": {
+                    "type": "text",
+                    "value": "Copperline Electrical Ltd",
+                    "status": "bound",
+                    "binding": {
+                        "status": "bound",
+                        "value": "Copperline Electrical Ltd",
+                        "selected": 0,
+                        "candidates": [
+                            {
+                                "value": "Copperline Electrical Ltd",
+                                "evidence": {
+                                    "start_idx": 34,
+                                    "end_idx": 59,
+                                    "text": "Copperline Electrical Ltd",
+                                    "confidence": 0.9781790630012186
+                                },
+                                "valid": true
+                            }
+                        ],
+                        "confidence": 0.9796819823765739
+                    },
+                    "confidence": 0.9796819823765739,
+                    "span": [34, 59]
+                },
+                "insurer": {
+                    "type": "text",
+                    "value": "Tidewater Assurance Example",
+                    "status": "bound",
+                    "binding": {
+                        "status": "bound",
+                        "value": "Tidewater Assurance Example",
+                        "selected": 0,
+                        "candidates": [
+                            {
+                                "value": "Tidewater Assurance Example",
+                                "evidence": {
+                                    "start_idx": 69,
+                                    "end_idx": 96,
+                                    "text": "Tidewater Assurance Example",
+                                    "confidence": 0.9968619655423674
+                                },
+                                "valid": true
+                            }
+                        ],
+                        "confidence": 0.996805568834041
+                    },
+                    "confidence": 0.996805568834041,
+                    "span": [69, 96]
+                },
+                "policy_number": {
+                    "type": "text",
+                    "value": "GL-27077",
+                    "status": "bound",
+                    "binding": {
+                        "status": "bound",
+                        "value": "GL-27077",
+                        "selected": 0,
+                        "candidates": [
+                            {
+                                "value": "GL-27077",
+                                "evidence": {
+                                    "start_idx": 173,
+                                    "end_idx": 181,
+                                    "text": "GL-27077",
+                                    "confidence": 0.9940105867051978
+                                },
+                                "valid": true
+                            }
+                        ],
+                        "confidence": 0.9950290220036008
+                    },
+                    "confidence": 0.9950290220036008,
+                    "span": [173, 181]
+                },
+                "expiry_date": {
+                    "type": "date",
+                    "value": "2027-10-05",
+                    "status": "bound",
+                    "binding": {
+                        "status": "bound",
+                        "value": "2027-10-05",
+                        "selected": 0,
+                        "candidates": [
+                            {
+                                "value": "2027-10-05",
+                                "evidence": {
+                                    "start_idx": 193,
+                                    "end_idx": 203,
+                                    "text": "10/05/2027",
+                                    "confidence": 0.9963922819941831
+                                },
+                                "valid": true
+                            }
+                        ],
+                        "confidence": 0.9976808183890252
+                    },
+                    "confidence": 0.9976808183890252,
+                    "span": [193, 203]
+                },
+                "each_occurrence": {
+                    "type": "number",
+                    "value": 500000.0,
+                    "status": "bound",
+                    "binding": {
+                        "status": "bound",
+                        "value": 500000.0,
+                        "selected": 0,
+                        "candidates": [
+                            {
+                                "value": 500000.0,
+                                "evidence": {
+                                    "start_idx": 204,
+                                    "end_idx": 212,
+                                    "text": "$500,000",
+                                    "confidence": 0.9956464761813038
+                                },
+                                "valid": true
+                            }
+                        ],
+                        "confidence": 0.9965123972263237
+                    },
+                    "confidence": 0.9965123972263237,
+                    "span": [204, 212]
+                }
+            },
+            "usage": {
+                "input_tokens": 282,
+                "output_tokens": 0,
+                "cached_input_tokens": 0
+            },
+            "extensions": {
+                "landbase": {
+                    "contract": "landbase.direct-extraction.v1",
+                    "binding_evidence_coordinates": "unicode_code_points",
+                    "native_decimal_values": "numbers"
+                }
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_05.pdf",
+        "text": "Eastmoor Scaffolding Ltd INVOICE\nInvoice number: INV-19412\nInvoice date: 06/11/2026\nDue date: 07/11/2026\nBill to: Westhaven Example Corp, 100 Example Street, Westhaven\nDescription Qty Unit price Amount\nSite visit 1 $269.96 $269.96\nMaterials 6 $732.12 $4,392.72\nSupport hours 9 $255.87 $2,302.83\nSubtotal $6,965.51\nTax (8%) $557.24\nTotal due $7,522.75\nMADE-UP TEST DOCUMENT - page 1 of 1",
+        "response": {
+            "id": "recorded",
+            "model": "landmark-1",
+            "model_release": "rel_c21a1808d824090c8f37e8fd3a61a1a4",
+            "answers": {
+                "vendor": {
+                    "type": "text",
+                    "value": "Eastmoor Scaffolding Ltd",
+                    "status": "bound",
+                    "binding": {
+                        "status": "bound",
+                        "value": "Eastmoor Scaffolding Ltd",
+                        "selected": 0,
+                        "candidates": [
+                            {
+                                "value": "Eastmoor Scaffolding Ltd",
+                                "evidence": {
+                                    "start_idx": 0,
+                                    "end_idx": 24,
+                                    "text": "Eastmoor Scaffolding Ltd",
+                                    "confidence": 0.9976689298881786
+                                },
+                                "valid": true
+                            }
+                        ],
+                        "confidence": 0.9980497551105506
+                    },
+                    "confidence": 0.9980497551105506,
+                    "span": [0, 24]
+                },
+                "invoice_number": {
+                    "type": "text",
+                    "value": "INV-19412",
+                    "status": "bound",
+                    "binding": {
+                        "status": "bound",
+                        "value": "INV-19412",
+                        "selected": 0,
+                        "candidates": [
+                            {
+                                "value": "INV-19412",
+                                "evidence": {
+                                    "start_idx": 49,
+                                    "end_idx": 58,
+                                    "text": "INV-19412",
+                                    "confidence": 0.9961995825089843
+                                },
+                                "valid": true
+                            }
+                        ],
+                        "confidence": 0.9968089914785305
+                    },
+                    "confidence": 0.9968089914785305,
+                    "span": [49, 58]
+                },
+                "invoice_date": {
+                    "type": "date",
+                    "value": null,
+                    "status": "invalid",
+                    "binding": {
+                        "status": "invalid",
+                        "value": null,
+                        "selected": null,
+                        "candidates": [
+                            {
+                                "value": null,
+                                "evidence": {
+                                    "start_idx": 73,
+                                    "end_idx": 83,
+                                    "text": "06/11/2026",
+                                    "confidence": 0.9992720537027259
+                                },
+                                "valid": false
+                            }
+                        ],
+                        "confidence": 0.9995229215537699
+                    },
+                    "confidence": 0.9995229215537699
+                },
+                "due_date": {
+                    "type": "date",
+                    "value": null,
+                    "status": "invalid",
+                    "binding": {
+                        "status": "invalid",
+                        "value": null,
+                        "selected": null,
+                        "candidates": [
+                            {
+                                "value": null,
+                                "evidence": {
+                                    "start_idx": 94,
+                                    "end_idx": 104,
+                                    "text": "07/11/2026",
+                                    "confidence": 0.9993260786728925
+                                },
+                                "valid": false
+                            }
+                        ],
+                        "confidence": 0.9995275297710315
+                    },
+                    "confidence": 0.9995275297710315
+                },
+                "total": {
+                    "type": "number",
+                    "value": 7522.75,
+                    "status": "bound",
+                    "binding": {
+                        "status": "bound",
+                        "value": 7522.75,
+                        "selected": 0,
+                        "candidates": [
+                            {
+                                "value": 7522.75,
+                                "evidence": {
+                                    "start_idx": 341,
+                                    "end_idx": 350,
+                                    "text": "$7,522.75",
+                                    "confidence": 0.9928120355110428
+                                },
+                                "valid": true
+                            }
+                        ],
+                        "confidence": 0.9952095172956312
+                    },
+                    "confidence": 0.9952095172956312,
+                    "span": [341, 350]
+                }
+            },
+            "usage": {
+                "input_tokens": 290,
+                "output_tokens": 0,
+                "cached_input_tokens": 0
+            },
+            "extensions": {
+                "landbase": {
+                    "contract": "landbase.direct-extraction.v1",
+                    "binding_evidence_coordinates": "unicode_code_points",
+                    "native_decimal_values": "numbers"
+                }
+            }
+        }
+    }
+]

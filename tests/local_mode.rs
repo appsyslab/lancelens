@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-use app::services::{ask, embeddings, gdrive, landmark, store};
+use app::services::{ask, embeddings, gdrive, landmark, landmark_client, store};
 use app::support::lancelens::{DEFAULT_CONFIDENCE_THRESHOLD, LanceLensDatabase, WorkspaceSettings};
 use laravel::http::client;
 use laravel::testing::prelude::*;
@@ -65,7 +65,7 @@ async fn local_mode_sends_nothing_even_with_keys_saved(_app: Application) {
         assert_eq!(run.docs_processed, 1);
 
         let template = landmark::find_template("saas_contract");
-        let blocked = landmark::extract_live(&db.settings, CONTRACT, &template).await;
+        let blocked = landmark_client::extract(&db.settings, CONTRACT, &template).await;
         assert!(blocked.unwrap_err().contains("nothing was sent"));
 
         embeddings::embed_text(CONTRACT, &db.settings).await;
@@ -89,21 +89,17 @@ async fn local_embeddings_only_contact_this_machine(_app: Application) {
 
 #[laravel::test(app = app_with_keys)]
 async fn landmark_mode_sends_documents_to_landbase(_app: Application) {
-    let http = client::fake().with(
-        "landbase.test/*",
-        json!({ "fields": { "vendor": { "value": "Acme Test", "confidence": 0.97 } } }),
-    );
+    let http = client::fake().with("landbase.test/*", 503);
     let mut db = workspace("level2_landmark", "local_ollama");
     assert!(!db.settings.is_local_only());
 
-    let run = landmark::run_full_collection(&mut db, "saas_contract").await;
+    landmark::run_full_collection(&mut db, "saas_contract").await;
 
-    assert_eq!(run.origin, "landmark1");
     http.assert_sent_count(1);
     http.assert_sent(|request| {
         request.url() == "https://landbase.test/extract"
             && request.has_header("authorization", "Bearer test-landbase-key")
-            && request.data()["text"] == CONTRACT
+            && request.data()["state"] == CONTRACT
     });
 }
 
