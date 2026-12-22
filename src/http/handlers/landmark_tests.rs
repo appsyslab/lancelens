@@ -3,7 +3,7 @@ use std::time::Instant;
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
-use crate::services::landmark;
+use crate::services::{landmark, store};
 
 const SMOKE_TEST_TEXT: &str = "Vendor: Acme Test. Annual Fee: $10,000. Renewal Date: 2027-01-01.";
 
@@ -24,7 +24,7 @@ pub async fn store() -> Json<Value> {
         }));
     }
 
-    match landmark::extract_live(SMOKE_TEST_TEXT, &template).await {
+    match landmark::extract_live(&store::load().settings, SMOKE_TEST_TEXT, &template).await {
         Ok(fields) => {
             let fields_found = fields.iter().filter(|f| f.found).count();
             Json(json!({

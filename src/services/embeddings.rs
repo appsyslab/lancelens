@@ -2,15 +2,16 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
-use laravel::http::client;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::support::lancelens::LanceLensDatabase;
+use crate::config::services::EmbeddingKeys;
+use crate::services::outbound::{self, Service};
+use crate::support::lancelens::{LanceLensDatabase, WorkspaceSettings};
 
 pub const EMBEDDING_DIM: usize = 64;
 const CACHE_PATH: &str = "storage/lancelens/embeddings.json";
-const OLLAMA_URL: &str = "http://127.0.0.1:11434/api/embeddings";
+const OLLAMA_PATH: &str = "/api/embeddings";
 const OLLAMA_MODEL: &str = "nomic-embed-text";
 const OPENAI_URL: &str = "https://api.openai.com/v1/embeddings";
 const OPENAI_MODEL: &str = "text-embedding-3-small";
@@ -37,12 +38,12 @@ pub struct BackfillReport {
     pub error: Option<String>,
 }
 
-pub async fn embed_text(text: &str, provider: &str) -> EmbeddingResult {
-    let normalized = provider.trim().to_ascii_lowercase();
+pub async fn embed_text(text: &str, settings: &WorkspaceSettings) -> EmbeddingResult {
+    let normalized = settings.embedding_provider.trim().to_ascii_lowercase();
     let live = match normalized.as_str() {
         "local_ollama" => embed_ollama(text).await.map(|v| (OLLAMA_MODEL, v)),
-        "openai" => embed_openai(text).await.map(|v| (OPENAI_MODEL, v)),
-        "voyage" => embed_voyage(text).await.map(|v| (VOYAGE_MODEL, v)),
+        "openai" => embed_openai(text, settings).await.map(|v| (OPENAI_MODEL, v)),
+        "voyage" => embed_voyage(text, settings).await.map(|v| (VOYAGE_MODEL, v)),
         _ => None,
     };
 
@@ -123,7 +124,7 @@ pub fn cache_count() -> usize {
     load_cache().len()
 }
 
-pub async fn backfill_chunks(db: &LanceLensDatabase, provider: &str) -> BackfillReport {
+pub async fn backfill_chunks(db: &LanceLensDatabase) -> BackfillReport {
     let mut cache = load_cache();
     let chunks_total = db.chunks.len();
     let mut chunks_embedded = 0_usize;
@@ -132,7 +133,7 @@ pub async fn backfill_chunks(db: &LanceLensDatabase, provider: &str) -> Backfill
     let mut reported_model = FALLBACK_MODEL.to_string();
 
     for chunk in &db.chunks {
-        let result = embed_text(&chunk.text, provider).await;
+        let result = embed_text(&chunk.text, &db.settings).await;
         if result.is_dense_live && !used_live_dense {
             used_live_dense = true;
             reported_provider = result.provider;
@@ -178,7 +179,11 @@ async fn embed_ollama(text: &str) -> Option<Vec<f32>> {
         "model": OLLAMA_MODEL,
         "prompt": text,
     });
-    let response = client::post(OLLAMA_URL).accept_json().json(payload).await.ok()?;
+    let response = outbound::post_to_ollama(OLLAMA_PATH)
+        .accept_json()
+        .json(payload)
+        .await
+        .ok()?;
     if !response.successful() {
         return None;
     }
@@ -186,13 +191,14 @@ async fn embed_ollama(text: &str) -> Option<Vec<f32>> {
     parse_float_vec(body.get("embedding")?)
 }
 
-async fn embed_openai(text: &str) -> Option<Vec<f32>> {
-    let api_key = env_key("OPENAI_API_KEY")?;
+async fn embed_openai(text: &str, settings: &WorkspaceSettings) -> Option<Vec<f32>> {
+    let api_key = present(&laravel::config().section::<EmbeddingKeys>().openai)?;
     let payload = json!({
         "model": OPENAI_MODEL,
         "input": text,
     });
-    let response = client::post(OPENAI_URL)
+    let response = outbound::post(settings, Service::OpenAi, OPENAI_URL)
+        .ok()?
         .token(&api_key)
         .accept_json()
         .json(payload)
@@ -205,13 +211,14 @@ async fn embed_openai(text: &str) -> Option<Vec<f32>> {
     parse_float_vec(body.get("data")?.get(0)?.get("embedding")?)
 }
 
-async fn embed_voyage(text: &str) -> Option<Vec<f32>> {
-    let api_key = env_key("VOYAGE_API_KEY")?;
+async fn embed_voyage(text: &str, settings: &WorkspaceSettings) -> Option<Vec<f32>> {
+    let api_key = present(&laravel::config().section::<EmbeddingKeys>().voyage)?;
     let payload = json!({
         "model": VOYAGE_MODEL,
         "input": [text],
     });
-    let response = client::post(VOYAGE_URL)
+    let response = outbound::post(settings, Service::Voyage, VOYAGE_URL)
+        .ok()?
         .token(&api_key)
         .accept_json()
         .json(payload)
@@ -224,11 +231,8 @@ async fn embed_voyage(text: &str) -> Option<Vec<f32>> {
     parse_float_vec(body.get("data")?.get(0)?.get("embedding")?)
 }
 
-fn env_key(name: &str) -> Option<String> {
-    std::env::var(name)
-        .ok()
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
+fn present(key: &Option<String>) -> Option<String> {
+    key.as_deref().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
 }
 
 fn parse_float_vec(value: &Value) -> Option<Vec<f32>> {

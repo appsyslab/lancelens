@@ -5,5 +5,6 @@ pub mod file_extract;
 pub mod gdrive;
 pub mod lance;
 pub mod landmark;
+pub mod outbound;
 pub mod parser;
 pub mod store;

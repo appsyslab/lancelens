@@ -1,12 +1,14 @@
 use std::fs;
 use std::path::PathBuf;
 
-use laravel::http::client;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
+use crate::config::services::Landbase;
+use crate::services::outbound::{self, Service};
 use crate::support::lancelens::{
     ExtractedField, ExtractionOrigin, LanceLensDatabase, ParseLevel, ReviewStatus, SourceDocument, SourceStatus,
+    WorkspaceSettings,
 };
 
 const CUSTOM_TEMPLATES_PATH: &str = "storage/lancelens/custom_templates.json";
@@ -14,23 +16,25 @@ const KEY_FILE_PATH: &str = "storage/lancelens/.landbase_key";
 pub const DEFAULT_API_URL: &str = "https://api.landbase.com/v1/landmark/extract";
 
 pub fn resolve_api_key() -> Option<String> {
-    if let Ok(key) = std::env::var("LANDBASE_API_KEY")
-        && !key.trim().is_empty()
-    {
-        return Some(key.trim().to_string());
-    }
-    fs::read_to_string(KEY_FILE_PATH)
-        .ok()
+    laravel::config()
+        .section::<Landbase>()
+        .api_key
+        .clone()
+        .filter(|key| !key.trim().is_empty())
+        .or_else(|| fs::read_to_string(KEY_FILE_PATH).ok())
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
 }
 
 pub fn resolve_api_url() -> String {
-    std::env::var("LANDBASE_API_URL")
-        .ok()
-        .map(|s| s.trim().to_string())
+    laravel::config()
+        .section::<Landbase>()
+        .api_url
+        .as_deref()
+        .map(str::trim)
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| DEFAULT_API_URL.to_string())
+        .unwrap_or(DEFAULT_API_URL)
+        .to_string()
 }
 
 pub fn is_configured() -> bool {
@@ -52,9 +56,18 @@ pub fn save_api_key(key: &str) -> std::io::Result<()> {
     Ok(())
 }
 
-pub async fn extract_live(text: &str, template: &SchemaTemplate) -> Result<Vec<PreviewFieldResult>, String> {
+/// Whether extraction will send document text to Landbase.
+pub fn is_live(settings: &WorkspaceSettings) -> bool {
+    outbound::allows(settings, Service::Landbase) && is_configured()
+}
+
+pub async fn extract_live(
+    settings: &WorkspaceSettings,
+    text: &str,
+    template: &SchemaTemplate,
+) -> Result<Vec<PreviewFieldResult>, String> {
+    let request = outbound::post(settings, Service::Landbase, &resolve_api_url())?;
     let api_key = resolve_api_key().ok_or_else(|| "LANDBASE_API_KEY is not configured".to_string())?;
-    let url = resolve_api_url();
 
     let mut schema = Map::new();
     for field in &template.fields {
@@ -74,7 +87,7 @@ pub async fn extract_live(text: &str, template: &SchemaTemplate) -> Result<Vec<P
         "schema": schema,
     });
 
-    let response = client::post(&url)
+    let response = request
         .token(&api_key)
         .accept_json()
         .json(payload)
@@ -166,7 +179,7 @@ pub async fn preview_extraction_live(
     max_docs: usize,
 ) -> (LandmarkPreviewResponse, Option<String>) {
     let mut preview = preview_extraction(db, template_id, max_docs);
-    if !is_configured() {
+    if !is_live(&db.settings) {
         return (preview, None);
     }
 
@@ -175,7 +188,7 @@ pub async fn preview_extraction_live(
     let mut any_live_success = false;
 
     for doc in &mut preview.docs {
-        match extract_live(&doc.snippet_text, &template).await {
+        match extract_live(&db.settings, &doc.snippet_text, &template).await {
             Ok(fields) => {
                 doc.fields = fields;
                 any_live_success = true;
@@ -211,7 +224,7 @@ pub struct BatchRunResult {
 
 pub async fn run_full_collection(db: &mut LanceLensDatabase, template_id: &str) -> BatchRunResult {
     let template = find_template(template_id);
-    let live_configured = is_configured();
+    let live = is_live(&db.settings);
     let threshold = db.settings.confidence_threshold;
 
     let mut docs_processed = 0_usize;
@@ -224,8 +237,8 @@ pub async fn run_full_collection(db: &mut LanceLensDatabase, template_id: &str) 
 
     for (idx, doc) in doc_snapshots.iter().enumerate() {
         let mut doc_live_succeeded = false;
-        let extracted_fields = if live_configured {
-            match extract_live(&doc.full_text, &template).await {
+        let extracted_fields = if live {
+            match extract_live(&db.settings, &doc.full_text, &template).await {
                 Ok(fields) => {
                     doc_live_succeeded = true;
                     any_live_success = true;
@@ -770,11 +783,7 @@ pub fn find_template(template_id: &str) -> SchemaTemplate {
 pub fn preview_extraction(db: &LanceLensDatabase, template_id: &str, max_docs: usize) -> LandmarkPreviewResponse {
     let template = find_template(template_id);
     let limit = if max_docs == 0 { DEFAULT_PREVIEW_DOCS } else { max_docs };
-    let origin = if db.settings.landbase_configured {
-        "landmark1"
-    } else {
-        "simulated_preview"
-    };
+    let origin = "simulated_preview";
 
     let preview_sources: Vec<&SourceDocument> = db.sources.iter().take(limit).collect();
     let mut preview_chars = 0_usize;
