@@ -29,25 +29,24 @@ pub async fn show() -> laravel::Result<Page> {
 }
 
 pub async fn update(Valid(input): Valid<UpdateSettingsInput>) -> laravel::Result<Redirect> {
-    let mut db = store::load()?;
-    db.settings.extraction_mode = input.extraction_mode;
-    db.settings.embedding_provider = input.embedding_provider;
-    db.settings.synthesis_provider = input.synthesis_provider;
-    db.settings.confidence_threshold = input.confidence_threshold.clamp(0.5, 0.99);
-
     if let Some(key) = input.landbase_api_key
         && !key.trim().is_empty()
     {
         landmark::save_api_key(&key)?;
     }
-    db.settings.landbase_configured = landmark::is_configured();
 
-    db.settings.privacy_mode = if db.settings.is_local_only() {
-        "local_only".into()
-    } else {
-        "external_byok".into()
-    };
+    store::update(|db| {
+        db.settings.extraction_mode = input.extraction_mode;
+        db.settings.embedding_provider = input.embedding_provider;
+        db.settings.synthesis_provider = input.synthesis_provider;
+        db.settings.confidence_threshold = input.confidence_threshold.clamp(0.5, 0.99);
+        db.settings.landbase_configured = landmark::is_configured();
 
-    store::save(&db)?;
+        db.settings.privacy_mode = if db.settings.is_local_only() {
+            "local_only".into()
+        } else {
+            "external_byok".into()
+        };
+    })?;
     Ok(Redirect::to("/settings"))
 }

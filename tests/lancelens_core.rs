@@ -257,6 +257,7 @@ fn sample_db() -> LanceLensDatabase {
             gdrive_folder: "/Contracts/2026".into(),
         },
         table_version: 10,
+        positions_in_characters: true,
     }
 }
 
@@ -291,12 +292,13 @@ fn chunk_text_is_monotonic_on_unicode_paragraphs() {
 
     let mut prev_end = 0;
     for chunk in &chunks {
-        assert!(!chunk.text.trim().is_empty());
         assert!(chunk.char_start >= prev_end);
-        assert!(chunk.char_end > chunk.char_start);
-        assert!(chunk.char_end <= text.len());
-        assert!(text.is_char_boundary(chunk.char_start));
-        assert!(text.is_char_boundary(chunk.char_end));
+        let source: String = text
+            .chars()
+            .skip(chunk.char_start)
+            .take(chunk.char_end - chunk.char_start)
+            .collect();
+        assert_eq!(source, chunk.text);
         prev_end = chunk.char_end;
     }
 }

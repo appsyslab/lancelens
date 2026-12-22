@@ -55,7 +55,7 @@ function formatUsd(value: number): string {
 
 export default function OnboardingIndex({ templates, settings, docCount, totalChars, estimatedCost }: OnboardingProps) {
     const [step, setStep] = useState<OnboardingStep>(1);
-    const [workspaceName, setWorkspaceName] = useState('Acme Legal & Procurement');
+    const [workspaceName, setWorkspaceName] = useState('My workspace');
     const [collectionName, setCollectionName] = useState('Vendor Contracts 2026');
     const [engineMode, setEngineMode] = useState<EngineMode>(
         settings.extraction_mode === 'level2_landmark' || settings.privacy_mode === 'external_byok'

@@ -9,6 +9,7 @@ use crate::config::services::Landbase;
 use crate::services::json_file::{self, JsonFileError};
 use crate::services::landmark_client;
 use crate::services::outbound::{self, Service};
+use crate::services::parser::char_offset;
 use crate::support::lancelens::{
     ExtractedField, ExtractionOrigin, LanceLensDatabase, ParseLevel, ReviewStatus, SourceDocument, SourceStatus,
     WorkspaceSettings,
@@ -115,112 +116,139 @@ pub struct BatchRunResult {
     pub error: Option<String>,
 }
 
+/// Extracted values that have not been written to the workspace yet.
+pub struct CollectionRun {
+    template_id: String,
+    docs: Vec<DocumentRun>,
+    first_error: Option<String>,
+}
+
+struct DocumentRun {
+    doc_id: String,
+    fields: Vec<PreviewFieldResult>,
+    outcome: Outcome,
+}
+
+#[derive(PartialEq)]
+enum Outcome {
+    Local,
+    Landmark,
+    LandmarkFailed,
+}
+
 pub async fn run_full_collection(db: &mut LanceLensDatabase, template: &SchemaTemplate) -> BatchRunResult {
+    let run = extract_collection(db, template).await;
+    apply_run(db, run)
+}
+
+/// Can take minutes, so it only reads. The workspace may change before [`apply_run`].
+pub async fn extract_collection(db: &LanceLensDatabase, template: &SchemaTemplate) -> CollectionRun {
     let live = is_live(&db.settings);
-    let threshold = db.settings.confidence_threshold;
+    let mut run = CollectionRun {
+        template_id: template.id.clone(),
+        docs: Vec::with_capacity(db.sources.len()),
+        first_error: None,
+    };
 
-    let mut docs_processed = 0_usize;
-    let mut docs_failed = 0_usize;
-    let mut fields_written = 0_usize;
-    let mut fields_preserved_human = 0_usize;
-    let mut any_live_success = false;
-    let mut first_error: Option<String> = None;
-
-    let doc_snapshots: Vec<SourceDocument> = db.sources.clone();
-
-    for (idx, doc) in doc_snapshots.iter().enumerate() {
-        let mut doc_live_succeeded = false;
-        let extracted_fields = if live {
+    for doc in &db.sources {
+        let mut outcome = Outcome::Local;
+        let mut fields = None;
+        if live {
             match landmark_client::extract(&db.settings, &doc.full_text, template).await {
-                Ok(fields) => {
-                    doc_live_succeeded = true;
-                    any_live_success = true;
-                    fields
+                Ok(found) => {
+                    outcome = Outcome::Landmark;
+                    fields = Some(found);
                 }
                 Err(err) => {
-                    docs_failed += 1;
-                    if first_error.is_none() {
-                        first_error = Some(err);
-                    }
-                    template
-                        .fields
-                        .iter()
-                        .map(|spec| extract_preview_field(db, doc, spec, "deterministic"))
-                        .collect()
+                    outcome = Outcome::LandmarkFailed;
+                    run.first_error.get_or_insert(err);
                 }
             }
-        } else {
-            template
-                .fields
-                .iter()
-                .map(|spec| extract_preview_field(db, doc, spec, "deterministic"))
-                .collect()
-        };
-
-        for field in extracted_fields {
-            if !field.found {
-                continue;
-            }
-
-            if let Some(existing_pos) = db
-                .extractions
-                .iter()
-                .position(|f| f.doc_id == doc.doc_id && f.field_key == field.field_key)
-            {
-                let existing_status = &db.extractions[existing_pos].review_status;
-                if matches!(existing_status, ReviewStatus::Approved | ReviewStatus::Overridden) {
-                    fields_preserved_human += 1;
-                    continue;
-                }
-                let replaces_landmark = db.extractions[existing_pos].origin == ExtractionOrigin::Landmark1;
-                if replaces_landmark && !doc_live_succeeded {
-                    continue;
-                }
-
-                let new_field = build_extracted_field(doc, field, doc_live_succeeded, threshold);
-                db.extractions[existing_pos] = new_field;
-            } else {
-                let new_field = build_extracted_field(doc, field, doc_live_succeeded, threshold);
-                db.extractions.push(new_field);
-            }
-            fields_written += 1;
         }
 
-        let has_needs_review = db
+        run.docs.push(DocumentRun {
+            doc_id: doc.doc_id.clone(),
+            fields: fields.unwrap_or_else(|| {
+                template
+                    .fields
+                    .iter()
+                    .map(|spec| extract_preview_field(db, doc, spec, "deterministic"))
+                    .collect()
+            }),
+            outcome,
+        });
+    }
+
+    run
+}
+
+pub fn apply_run(db: &mut LanceLensDatabase, run: CollectionRun) -> BatchRunResult {
+    let threshold = db.settings.confidence_threshold;
+    let mut result = BatchRunResult {
+        template_id: run.template_id,
+        docs_processed: 0,
+        docs_failed: 0,
+        fields_written: 0,
+        fields_preserved_human: 0,
+        origin: "deterministic".into(),
+        table_version: 0,
+        error: run.first_error,
+    };
+
+    for doc_run in run.docs {
+        let Some(doc) = db.sources.iter_mut().find(|doc| doc.doc_id == doc_run.doc_id) else {
+            continue;
+        };
+        let used_landmark = doc_run.outcome == Outcome::Landmark;
+
+        for field in doc_run.fields.into_iter().filter(|field| field.found) {
+            let existing = db
+                .extractions
+                .iter_mut()
+                .find(|f| f.doc_id == doc.doc_id && f.field_key == field.field_key);
+
+            if let Some(existing) = existing {
+                if matches!(
+                    existing.review_status,
+                    ReviewStatus::Approved | ReviewStatus::Overridden
+                ) {
+                    result.fields_preserved_human += 1;
+                    continue;
+                }
+                if existing.origin == ExtractionOrigin::Landmark1 && !used_landmark {
+                    continue;
+                }
+                *existing = build_extracted_field(doc, field, used_landmark, threshold);
+            } else {
+                db.extractions
+                    .push(build_extracted_field(doc, field, used_landmark, threshold));
+            }
+            result.fields_written += 1;
+        }
+
+        let needs_review = db
             .extractions
             .iter()
             .any(|f| f.doc_id == doc.doc_id && f.review_status == ReviewStatus::NeedsReview);
+        doc.status = if needs_review {
+            SourceStatus::ReviewNeeded
+        } else {
+            SourceStatus::Indexed
+        };
 
-        if let Some(source) = db.sources.get_mut(idx) {
-            if doc_live_succeeded {
-                source.parse_level = ParseLevel::Level2Landmark;
-            }
-            source.status = if has_needs_review {
-                SourceStatus::ReviewNeeded
-            } else {
-                SourceStatus::Indexed
-            };
+        if used_landmark {
+            doc.parse_level = ParseLevel::Level2Landmark;
+            result.origin = "landmark1".into();
         }
-
-        docs_processed += 1;
+        if doc_run.outcome == Outcome::LandmarkFailed {
+            result.docs_failed += 1;
+        }
+        result.docs_processed += 1;
     }
 
     db.table_version += 1;
-
-    BatchRunResult {
-        template_id: template.id.clone(),
-        docs_processed,
-        docs_failed,
-        fields_written,
-        fields_preserved_human,
-        origin: if any_live_success {
-            "landmark1".into()
-        } else {
-            "deterministic".into()
-        },
-        table_version: db.table_version,
-        error: first_error,
-    }
+    result.table_version = db.table_version;
+    result
 }
 
 fn build_extracted_field(
@@ -745,8 +773,8 @@ fn extract_preview_field(
             data_type: spec.data_type.clone(),
             value_raw: text[byte_start..byte_end].to_string(),
             value_normalized: existing.value_normalized.clone(),
-            char_start: byte_to_char_offset(&text, byte_start),
-            char_end: byte_to_char_offset(&text, byte_end),
+            char_start: char_offset(&text, byte_start),
+            char_end: char_offset(&text, byte_end),
             page_number: existing.page_number,
             confidence: existing.confidence,
             origin: origin.into(),
@@ -763,8 +791,8 @@ fn extract_preview_field(
             data_type: spec.data_type.clone(),
             value_raw: raw,
             value_normalized: normalized,
-            char_start: byte_to_char_offset(&text, byte_start),
-            char_end: byte_to_char_offset(&text, byte_end),
+            char_start: char_offset(&text, byte_start),
+            char_end: char_offset(&text, byte_end),
             page_number: 1,
             confidence,
             origin: origin.into(),
@@ -912,8 +940,8 @@ fn find_exact_bytes(haystack: &str, needle: &str) -> Option<(usize, usize)> {
 }
 
 fn find_case_insensitive_span(haystack: &str, needle: &str) -> Option<(usize, usize)> {
-    let lower_hay = haystack.to_lowercase();
-    let lower_needle = needle.to_lowercase();
+    let lower_hay = haystack.to_ascii_lowercase();
+    let lower_needle = needle.to_ascii_lowercase();
     let byte_start = lower_hay.find(&lower_needle)?;
     let byte_end = byte_start + lower_needle.len();
     if haystack.is_char_boundary(byte_start) && haystack.is_char_boundary(byte_end) {
@@ -921,10 +949,6 @@ fn find_case_insensitive_span(haystack: &str, needle: &str) -> Option<(usize, us
     } else {
         None
     }
-}
-
-fn byte_to_char_offset(text: &str, byte_idx: usize) -> usize {
-    text[..byte_idx.min(text.len())].chars().count()
 }
 
 fn truncate_on_char_boundary(text: &str, max_chars: usize) -> String {

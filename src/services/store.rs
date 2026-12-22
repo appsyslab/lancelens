@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
 
 use uuid::Uuid;
 
@@ -15,18 +16,66 @@ pub fn load() -> Result<LanceLensDatabase, JsonFileError> {
     load_from(Path::new(STORE_PATH))
 }
 
-pub fn save(db: &LanceLensDatabase) -> Result<(), JsonFileError> {
-    json_file::write(Path::new(STORE_PATH), db)
+/// Applies a change to the latest saved workspace, one change at a time, so none is lost.
+/// Do slow work first: every other change waits for this one.
+pub fn update<T>(change: impl FnOnce(&mut LanceLensDatabase) -> T) -> Result<(LanceLensDatabase, T), JsonFileError> {
+    update_at(Path::new(STORE_PATH), change)
+}
+
+pub fn update_at<T>(
+    path: &Path,
+    change: impl FnOnce(&mut LanceLensDatabase) -> T,
+) -> Result<(LanceLensDatabase, T), JsonFileError> {
+    static CHANGES: Mutex<()> = Mutex::new(());
+    let _one_at_a_time = CHANGES.lock().unwrap_or_else(PoisonError::into_inner);
+
+    let mut db = load_from(path)?;
+    let outcome = change(&mut db);
+    json_file::write(path, &db)?;
+    Ok((db, outcome))
 }
 
 /// Sample contracts are only created when there is no workspace yet.
 pub fn load_from(path: &Path) -> Result<LanceLensDatabase, JsonFileError> {
-    if let Some(db) = json_file::read(path)? {
+    if let Some(mut db) = json_file::read(path)? {
+        convert_positions_to_characters(&mut db);
         return Ok(db);
     }
     let seeded = seed_database();
     json_file::write(path, &seeded)?;
     Ok(seeded)
+}
+
+fn convert_positions_to_characters(db: &mut LanceLensDatabase) {
+    if db.positions_in_characters {
+        return;
+    }
+
+    for doc in &db.sources {
+        let text = &doc.full_text;
+        for field in db.extractions.iter_mut().filter(|field| field.doc_id == doc.doc_id) {
+            (field.char_start, field.char_end) =
+                character_span(text, field.char_start, field.char_end, &field.value_raw).unwrap_or((0, 0));
+        }
+        for chunk in db.chunks.iter_mut().filter(|chunk| chunk.doc_id == doc.doc_id) {
+            if let Some(span) = character_span(text, chunk.char_start, chunk.char_end, &chunk.text) {
+                (chunk.char_start, chunk.char_end) = span;
+            }
+        }
+    }
+    db.positions_in_characters = true;
+}
+
+/// Reads a stored span as characters, then as bytes, and keeps the reading that matches its text.
+fn character_span(text: &str, start: usize, end: usize, expected: &str) -> Option<(usize, usize)> {
+    let length = end.checked_sub(start)?;
+    if text.chars().skip(start).take(length).eq(expected.chars()) {
+        return Some((start, end));
+    }
+    let slice = text.get(start..end)?;
+    let from = start + slice.find(expected)?;
+    let char_start = parser::char_offset(text, from);
+    Some((char_start, char_start + expected.chars().count()))
 }
 
 pub async fn sync_to_lance(db: &LanceLensDatabase) {
@@ -234,11 +283,10 @@ pub fn ingest_document(
 }
 
 fn span_for(text: &str, needle: &str) -> (usize, usize) {
-    if let Some(start) = text.find(needle) {
-        (start, start + needle.len())
-    } else {
-        (0, text.len().min(needle.len()))
-    }
+    text.find(needle).map_or((0, 0), |start| {
+        let char_start = parser::char_offset(text, start);
+        (char_start, char_start + needle.chars().count())
+    })
 }
 
 #[expect(clippy::too_many_arguments)]
@@ -832,5 +880,6 @@ fn seed_database() -> LanceLensDatabase {
             gdrive_folder: "/Contracts/2026".into(),
         },
         table_version: 14,
+        positions_in_characters: true,
     }
 }

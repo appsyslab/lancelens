@@ -91,8 +91,9 @@ const TYPE_STYLES: Record<string, string> = {
 };
 
 function renderHighlightedSnippet(text: string, fields: PreviewFieldResult[], focusedKey: string | null): ReactNode {
+    const characters = Array.from(text);
     const spans = fields
-        .filter((f) => f.found && f.char_end > f.char_start && f.char_end <= text.length)
+        .filter((f) => f.found && f.char_end > f.char_start && f.char_end <= characters.length)
         .filter((f) => (focusedKey ? f.field_key === focusedKey : true))
         .sort((a, b) => a.char_start - b.char_start || b.char_end - a.char_end);
 
@@ -108,7 +109,7 @@ function renderHighlightedSnippet(text: string, fields: PreviewFieldResult[], fo
             continue;
         }
         if (span.char_start > cursor) {
-            nodes.push(text.slice(cursor, span.char_start));
+            nodes.push(characters.slice(cursor, span.char_start).join(''));
         }
         const isFocused = focusedKey === span.field_key;
         nodes.push(
@@ -121,14 +122,14 @@ function renderHighlightedSnippet(text: string, fields: PreviewFieldResult[], fo
                         : 'bg-review-tint text-review ring-1 ring-review/30'
                 }`}
             >
-                {text.slice(span.char_start, span.char_end)}
+                {characters.slice(span.char_start, span.char_end).join('')}
             </mark>,
         );
         cursor = span.char_end;
     }
 
     if (cursor < text.length) {
-        nodes.push(text.slice(cursor));
+        nodes.push(characters.slice(cursor).join(''));
     }
 
     return nodes;

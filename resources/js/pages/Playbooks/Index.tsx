@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { AlertTriangle, ArrowRightLeft, Code2, FileText, Sparkles } from 'lucide-react';
+import { AlertTriangle, ArrowRightLeft, Code2, FileText } from 'lucide-react';
 import { useState } from 'react';
 import { StudioLayout } from '../../layouts/StudioLayout';
 import type { GridRow, GridSummary } from '../../types/lancelens';
@@ -10,10 +10,23 @@ interface Props {
     summary: GridSummary;
 }
 
+function describeIssue(row: GridRow): string {
+    const note = [
+        row.vendor,
+        row.annual_value,
+        row.renewal_date,
+        row.auto_renew,
+        row.liability_cap,
+        row.payment_terms,
+    ].find((field) => field?.conflict_note)?.conflict_note;
+    return note ?? (row.needs_review_count > 0 ? `${row.needs_review_count} field(s) need review` : 'Has a conflict');
+}
+
 export default function PlaybooksIndex({ rows, summary }: Props) {
     const [active, setActive] = useState<'anomalies' | 'compare' | 'brief'>('anomalies');
 
     const anomalies = rows.filter((r) => r.has_conflict || r.needs_review_count > 0);
+    const unreviewedAmounts = rows.filter((r) => r.annual_value?.review_status === 'needs_review').length;
     const autoRenewals = rows.filter((r) => r.auto_renew?.value_normalized === 'Yes');
 
     return (
@@ -77,13 +90,13 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                 >
                     <div className="flex items-center justify-between">
                         <FileText className="h-4 w-4 text-override" />
-                        <span className="inline-flex items-center gap-1 rounded-full bg-override-tint px-2 py-0.5 text-[10px] font-semibold text-override">
-                            <Sparkles className="h-2.5 w-2.5" /> Code + AI
+                        <span className="inline-flex items-center gap-1 rounded-full bg-verified-tint px-2 py-0.5 text-[10px] font-semibold text-verified">
+                            <Code2 className="h-2.5 w-2.5" /> Deterministic
                         </span>
                     </div>
                     <h3 className="mt-3 font-display text-sm font-semibold text-ink">Executive brief</h3>
                     <p className="mt-1 text-xs text-ink-muted">
-                        Exact deterministic spend rollups paired with a grounded renewal risk summary.
+                        Spend, renewals and open issues, calculated from this collection.
                     </p>
                 </button>
             </div>
@@ -122,9 +135,7 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                                         </span>
                                     </div>
                                     <div className={`mt-1.5 ${r.has_conflict ? 'text-conflict-ink' : 'text-review'}`}>
-                                        {r.annual_value?.conflict_note ||
-                                            r.liability_cap?.conflict_note ||
-                                            `${r.needs_review_count} field(s) below confidence threshold`}
+                                        {describeIssue(r)}
                                     </div>
                                 </div>
                             ))}
@@ -175,9 +186,7 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                 {active === 'brief' && (
                     <div>
                         <div className="border-b border-hairline bg-stone px-5 py-3">
-                            <h2 className="font-display text-sm font-semibold text-ink">
-                                Q1 2027 Renewal Executive Brief
-                            </h2>
+                            <h2 className="font-display text-sm font-semibold text-ink">Renewal brief</h2>
                         </div>
                         <div className="space-y-4 p-5 text-sm leading-relaxed">
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -203,14 +212,32 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                                 </div>
                             </div>
                             <p className="text-xs leading-relaxed text-ink-muted">
-                                Based on deterministic rollups over{' '}
-                                <strong className="text-ink tabular-nums">{summary.total_documents}</strong> indexed
-                                agreements, <strong className="text-ink tabular-nums">{autoRenewals.length}</strong>{' '}
-                                contracts are set to auto-renew. Two items require immediate analyst attention before Q1
-                                notices: <strong className="text-ink">Meridian Data Labs</strong> (conflicting Exhibit B
-                                pricing) and <strong className="text-ink">Helion AI Technologies</strong> (0.5x
-                                liability cap below 1x corporate policy).
+                                Documents in this collection:{' '}
+                                <strong className="text-ink tabular-nums">{summary.total_documents}</strong>. Set to
+                                auto-renew: <strong className="text-ink tabular-nums">{autoRenewals.length}</strong>.
+                                {unreviewedAmounts > 0 && (
+                                    <>
+                                        {' '}
+                                        Amounts not reviewed yet, but included in the totals above:{' '}
+                                        <strong className="text-review tabular-nums">{unreviewedAmounts}</strong>.
+                                    </>
+                                )}
                             </p>
+                            {anomalies.length > 0 && (
+                                <div className="text-xs leading-relaxed text-ink-muted">
+                                    <h3 className="font-semibold text-ink">Needs attention</h3>
+                                    <ul className="mt-1 list-disc space-y-1 pl-4">
+                                        {anomalies.map((r) => (
+                                            <li key={r.doc_id}>
+                                                <strong className="text-ink">
+                                                    {r.vendor?.value_normalized ?? r.filename}
+                                                </strong>
+                                                : {describeIssue(r)}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}

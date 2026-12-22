@@ -3,6 +3,7 @@ import { AlertTriangle, Check, FileText, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ExtractedField, SourceDocument } from '../types/lancelens';
 import { formatBytes } from '../types/lancelens';
+import { HighlightedSource } from './HighlightedSource';
 import { OriginBadge } from './OriginBadge';
 
 interface SpanInspectorProps {
@@ -33,13 +34,6 @@ export function SpanInspector({ field, source, onClose }: SpanInspectorProps) {
     }, [field, onClose]);
 
     if (!field || !source) return null;
-
-    const text = source.full_text;
-    const safeStart = Math.max(0, Math.min(field.char_start, text.length));
-    const safeEnd = Math.max(safeStart, Math.min(field.char_end, text.length));
-    const before = text.slice(0, safeStart);
-    const match = text.slice(safeStart, safeEnd);
-    const after = text.slice(safeEnd);
 
     const submit = (action: 'approve' | 'override') => {
         router.post(
@@ -161,11 +155,12 @@ export function SpanInspector({ field, source, onClose }: SpanInspectorProps) {
                             </span>
                         </div>
                         <div className="rounded-md border border-hairline bg-paper p-4 text-[13px] leading-6 whitespace-pre-wrap text-ink-muted">
-                            {before}
-                            <mark className="rounded-sm bg-review-tint px-1 py-0.5 font-medium text-review ring-1 ring-review/40">
-                                {match || field.value_raw}
-                            </mark>
-                            {after}
+                            <HighlightedSource
+                                text={source.full_text}
+                                start={field.char_start}
+                                end={field.char_end}
+                                markClassName="rounded-sm bg-review-tint px-1 py-0.5 font-medium text-review ring-1 ring-review/40"
+                            />
                         </div>
                     </div>
                 </div>
