@@ -119,8 +119,18 @@ pub async fn store_template(Valid(input): Valid<CreateTemplateInput>) -> laravel
 pub async fn run_batch(Valid(input): Valid<PreviewInput>) -> laravel::Result<Redirect> {
     let mut db = store::load()?;
     let template = landmark::find_template(input.template_id.trim())?;
-    landmark::run_full_collection(&mut db, &template).await;
+    let run = landmark::run_full_collection(&mut db, &template).await;
     store::save(&db)?;
+
+    if let Some(error) = run.error {
+        inertia::flash(
+            "warning",
+            format!(
+                "Landmark-1 failed on {} of {} documents. Their earlier Landmark-1 values were kept, and any local guesses are in Review. First error: {error}",
+                run.docs_failed, run.docs_processed
+            ),
+        )?;
+    }
     Ok(Redirect::to("/"))
 }
 

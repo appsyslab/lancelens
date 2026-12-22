@@ -46,6 +46,7 @@ interface PreviewFieldResult {
     confidence: number;
     origin: string;
     found: boolean;
+    note: string | null;
 }
 
 interface PreviewDocResult {
@@ -687,7 +688,9 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                                         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                                             {doc.fields.map((field) => {
                                                 const isFocused = focusedKey === field.field_key;
-                                                const meetsThreshold =
+                                                const canAutoApprove =
+                                                    field.origin === 'landmark1' &&
+                                                    !field.note &&
                                                     field.confidence >= settings.confidence_threshold;
                                                 return (
                                                     <button
@@ -728,7 +731,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                                                             <div className="shrink-0 text-right tabular-nums">
                                                                 <div
                                                                     className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
-                                                                        meetsThreshold
+                                                                        canAutoApprove
                                                                             ? 'bg-verified-tint text-verified'
                                                                             : 'bg-review-tint text-review'
                                                                     }`}

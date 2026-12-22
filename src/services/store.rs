@@ -276,6 +276,7 @@ fn make_field(
         reviewed_by: (review_status == ReviewStatus::Approved).then(|| "Sarah Chen".into()),
         reviewed_at: (review_status == ReviewStatus::Approved).then(|| "2026-12-17 16:40".into()),
         conflict_note: conflict_note.map(str::to_string),
+        review_note: None,
     }
 }
 
