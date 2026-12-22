@@ -1,0 +1,71 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1535 >>
+stream
+BT /F2 14 Tf 72 735 Td (Millrace Software Co.) Tj ET
+BT /F2 16 Tf 430 735 Td (INVOICE) Tj ET
+BT /F1 10 Tf 360 700 Td (Invoice number:) Tj ET
+BT /F1 10 Tf 450 700 Td (2026/92926) Tj ET
+BT /F1 10 Tf 360 684 Td (Invoice date:) Tj ET
+BT /F1 10 Tf 450 684 Td (05/27/2026) Tj ET
+BT /F1 10 Tf 360 668 Td (Due date:) Tj ET
+BT /F1 10 Tf 450 668 Td (06/26/2026) Tj ET
+BT /F1 10 Tf 72 635 Td (Bill to: Westhaven Example Corp, 100 Example Street, Westhaven) Tj ET
+BT /F2 9 Tf 72 600 Td (Description) Tj ET
+BT /F2 9 Tf 300 600 Td (Qty) Tj ET
+BT /F2 9 Tf 370 600 Td (Unit price) Tj ET
+BT /F2 9 Tf 470 600 Td (Amount) Tj ET
+BT /F1 9 Tf 72 583 Td (Materials) Tj ET
+BT /F1 9 Tf 300 583 Td (2) Tj ET
+BT /F1 9 Tf 370 583 Td ($282.33) Tj ET
+BT /F1 9 Tf 470 583 Td ($564.66) Tj ET
+BT /F1 9 Tf 72 566 Td (Delivery) Tj ET
+BT /F1 9 Tf 300 566 Td (1) Tj ET
+BT /F1 9 Tf 370 566 Td ($853.08) Tj ET
+BT /F1 9 Tf 470 566 Td ($853.08) Tj ET
+BT /F1 9 Tf 72 549 Td (Delivery) Tj ET
+BT /F1 9 Tf 300 549 Td (2) Tj ET
+BT /F1 9 Tf 370 549 Td ($690.18) Tj ET
+BT /F1 9 Tf 470 549 Td ($1,380.36) Tj ET
+BT /F1 9 Tf 72 532 Td (Monthly service) Tj ET
+BT /F1 9 Tf 300 532 Td (6) Tj ET
+BT /F1 9 Tf 370 532 Td ($769.12) Tj ET
+BT /F1 9 Tf 470 532 Td ($4,614.72) Tj ET
+BT /F1 10 Tf 370 498 Td (Subtotal) Tj ET
+BT /F1 10 Tf 470 498 Td ($7,412.82) Tj ET
+BT /F1 10 Tf 370 481 Td (Tax \(8%\)) Tj ET
+BT /F1 10 Tf 470 481 Td ($593.03) Tj ET
+BT /F2 10 Tf 370 464 Td (Total due) Tj ET
+BT /F2 10 Tf 470 464 Td ($8,005.85) Tj ET
+BT /F1 7 Tf 72 30 Td (MADE-UP TEST DOCUMENT - page 1 of 1) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000001901 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2037
+%%EOF
