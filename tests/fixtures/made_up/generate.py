@@ -325,7 +325,7 @@ def main():
             documents.append({"file": file, "type": name[:-1], "layout": layout + 1,
                               "use": "teach" if i in TEACH else "test", "pages": len(doc.pages),
                               "fields": doc.fields})
-    (OUT / "answers.json").write_text(json.dumps(documents, indent=2, ensure_ascii=False) + "\n")
+    (OUT / "answers.json").write_text(json.dumps(documents, indent=4, ensure_ascii=False) + "\n")
     print(f"Wrote {len(documents)} documents to {OUT}")
 
 
