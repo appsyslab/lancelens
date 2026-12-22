@@ -278,11 +278,8 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                 <div className="mb-5 flex items-start gap-2.5 rounded-md border border-conflict/25 bg-conflict-tint px-4 py-3 text-xs text-conflict-ink">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-conflict" />
                     <div>
-                        <span className="font-semibold">Landbase API fallback:</span> {liveError} — showing local
-                        exact-span preview instead. Check{' '}
-                        <code className="font-mono font-medium">LANDBASE_API_KEY</code> and{' '}
-                        <code className="font-mono font-medium">LANDBASE_API_URL</code> in{' '}
-                        <code className="font-mono font-medium">.env</code>.
+                        <span className="font-semibold">Landmark-1 did not run on every document.</span> Those documents
+                        show local results instead. {liveError}
                     </div>
                 </div>
             )}

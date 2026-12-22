@@ -2,9 +2,9 @@ use std::fs;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value, json};
 
 use crate::config::services::Landbase;
+use crate::services::landmark_client;
 use crate::services::outbound::{self, Service};
 use crate::support::lancelens::{
     ExtractedField, ExtractionOrigin, LanceLensDatabase, ParseLevel, ReviewStatus, SourceDocument, SourceStatus,
@@ -13,7 +13,9 @@ use crate::support::lancelens::{
 
 const CUSTOM_TEMPLATES_PATH: &str = "storage/lancelens/custom_templates.json";
 const KEY_FILE_PATH: &str = "storage/lancelens/.landbase_key";
-pub const DEFAULT_API_URL: &str = "https://api.landbase.com/v1/landmark/extract";
+pub const DEFAULT_API_URL: &str = "https://api.landbase.com/inference/extractions";
+/// Earlier copies of `.env.example` set this address, which has never existed.
+const RETIRED_API_URL: &str = "https://api.landbase.com/v1/landmark/extract";
 
 pub fn resolve_api_key() -> Option<String> {
     laravel::config()
@@ -32,7 +34,7 @@ pub fn resolve_api_url() -> String {
         .api_url
         .as_deref()
         .map(str::trim)
-        .filter(|s| !s.is_empty())
+        .filter(|s| !s.is_empty() && *s != RETIRED_API_URL)
         .unwrap_or(DEFAULT_API_URL)
         .to_string()
 }
@@ -61,118 +63,6 @@ pub fn is_live(settings: &WorkspaceSettings) -> bool {
     outbound::allows(settings, Service::Landbase) && is_configured()
 }
 
-pub async fn extract_live(
-    settings: &WorkspaceSettings,
-    text: &str,
-    template: &SchemaTemplate,
-) -> Result<Vec<PreviewFieldResult>, String> {
-    let request = outbound::post(settings, Service::Landbase, &resolve_api_url())?;
-    let api_key = resolve_api_key().ok_or_else(|| "LANDBASE_API_KEY is not configured".to_string())?;
-
-    let mut schema = Map::new();
-    for field in &template.fields {
-        schema.insert(
-            field.key.clone(),
-            json!({
-                "type": field.data_type,
-                "description": field.prompt,
-                "required": field.required,
-            }),
-        );
-    }
-
-    let payload = json!({
-        "model": "landmark-1",
-        "text": text,
-        "schema": schema,
-    });
-
-    let response = request
-        .token(&api_key)
-        .accept_json()
-        .json(payload)
-        .await
-        .map_err(|err| format!("Landbase request failed: {err}"))?;
-
-    if !response.successful() {
-        return Err(format!(
-            "Landbase API returned HTTP {}: {}",
-            response.status(),
-            truncate_on_char_boundary(&response.text(), 280)
-        ));
-    }
-
-    let body: Value = response
-        .json()
-        .map_err(|err| format!("Invalid JSON from Landbase API: {err}"))?;
-
-    let field_map = body
-        .get("fields")
-        .or_else(|| body.get("data"))
-        .or_else(|| body.get("result"))
-        .unwrap_or(&body);
-
-    let mut results = Vec::with_capacity(template.fields.len());
-    for spec in &template.fields {
-        let entry = field_map.get(&spec.key);
-        let (raw, confidence, explicit_start, explicit_end) = match entry {
-            Some(Value::Object(obj)) => {
-                let val = obj
-                    .get("value")
-                    .or_else(|| obj.get("text"))
-                    .and_then(Value::as_str)
-                    .unwrap_or("")
-                    .to_string();
-                let conf = obj
-                    .get("confidence")
-                    .and_then(Value::as_f64)
-                    .map(|c| c as f32)
-                    .unwrap_or(0.95);
-                let start = obj
-                    .get("char_start")
-                    .or_else(|| obj.get("start"))
-                    .and_then(Value::as_u64)
-                    .map(|n| n as usize);
-                let end = obj
-                    .get("char_end")
-                    .or_else(|| obj.get("end"))
-                    .and_then(Value::as_u64)
-                    .map(|n| n as usize);
-                (val, conf, start, end)
-            }
-            Some(Value::String(s)) => (s.clone(), 0.95, None, None),
-            Some(Value::Number(n)) => (n.to_string(), 0.95, None, None),
-            Some(Value::Bool(b)) => (if *b { "Yes" } else { "No" }.into(), 0.95, None, None),
-            _ => (String::new(), 0.0, None, None),
-        };
-
-        let found = !raw.trim().is_empty();
-        let (char_start, char_end) = match (explicit_start, explicit_end) {
-            (Some(s), Some(e)) if e > s => (s, e),
-            _ if found => find_case_insensitive_span(text, &raw)
-                .map(|(bs, be)| (byte_to_char_offset(text, bs), byte_to_char_offset(text, be)))
-                .unwrap_or((0, 0)),
-            _ => (0, 0),
-        };
-
-        results.push(PreviewFieldResult {
-            field_key: spec.key.clone(),
-            field_label: spec.label.clone(),
-            data_type: spec.data_type.clone(),
-            value_raw: raw.clone(),
-            value_normalized: if found { raw } else { "Not found".into() },
-            char_start,
-            char_end,
-            page_number: 1,
-            confidence,
-            origin: "landmark1".into(),
-            found,
-        });
-    }
-
-    Ok(results)
-}
-
 pub async fn preview_extraction_live(
     db: &LanceLensDatabase,
     template_id: &str,
@@ -188,7 +78,7 @@ pub async fn preview_extraction_live(
     let mut any_live_success = false;
 
     for doc in &mut preview.docs {
-        match extract_live(&db.settings, &doc.snippet_text, &template).await {
+        match landmark_client::extract(&db.settings, &doc.snippet_text, &template).await {
             Ok(fields) => {
                 doc.fields = fields;
                 any_live_success = true;
@@ -223,7 +113,10 @@ pub struct BatchRunResult {
 }
 
 pub async fn run_full_collection(db: &mut LanceLensDatabase, template_id: &str) -> BatchRunResult {
-    let template = find_template(template_id);
+    run_template(db, &find_template(template_id)).await
+}
+
+pub async fn run_template(db: &mut LanceLensDatabase, template: &SchemaTemplate) -> BatchRunResult {
     let live = is_live(&db.settings);
     let threshold = db.settings.confidence_threshold;
 
@@ -238,7 +131,7 @@ pub async fn run_full_collection(db: &mut LanceLensDatabase, template_id: &str) 
     for (idx, doc) in doc_snapshots.iter().enumerate() {
         let mut doc_live_succeeded = false;
         let extracted_fields = if live {
-            match extract_live(&db.settings, &doc.full_text, &template).await {
+            match landmark_client::extract(&db.settings, &doc.full_text, template).await {
                 Ok(fields) => {
                     doc_live_succeeded = true;
                     any_live_success = true;
@@ -310,7 +203,7 @@ pub async fn run_full_collection(db: &mut LanceLensDatabase, template_id: &str) 
     db.table_version += 1;
 
     BatchRunResult {
-        template_id: template.id,
+        template_id: template.id.clone(),
         docs_processed,
         fields_written,
         fields_preserved_human,
@@ -335,7 +228,7 @@ fn build_extracted_field(
     } else {
         ExtractionOrigin::Deterministic
     };
-    let review_status = if field.confidence < threshold {
+    let review_status = if field.confidence < threshold || field.note.is_some() {
         ReviewStatus::NeedsReview
     } else {
         ReviewStatus::AutoApproved
@@ -364,7 +257,7 @@ fn build_extracted_field(
         review_status,
         reviewed_by: None,
         reviewed_at: None,
-        conflict_note: None,
+        conflict_note: field.note,
     }
 }
 
@@ -417,6 +310,9 @@ pub struct PreviewFieldResult {
     pub confidence: f32,
     pub origin: String,
     pub found: bool,
+    /// Why a person should check this value, if they should.
+    #[serde(default)]
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -856,6 +752,7 @@ fn extract_preview_field(
             confidence: existing.confidence,
             origin: origin.into(),
             found: true,
+            note: None,
         };
     }
 
@@ -873,6 +770,7 @@ fn extract_preview_field(
             confidence,
             origin: origin.into(),
             found: true,
+            note: None,
         };
     }
 
@@ -888,6 +786,7 @@ fn extract_preview_field(
         confidence: 0.0,
         origin: origin.into(),
         found: false,
+        note: None,
     }
 }
 
