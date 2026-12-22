@@ -24,6 +24,7 @@ fn make_doc(doc_id: &str, filename: &str, text: &str, size_bytes: u64) -> Source
     }
 }
 
+#[expect(clippy::too_many_arguments)]
 fn make_field(
     doc: &SourceDocument,
     key: &str,

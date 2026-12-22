@@ -244,6 +244,7 @@ fn span_for(text: &str, needle: &str) -> (usize, usize) {
     }
 }
 
+#[expect(clippy::too_many_arguments)]
 fn make_field(
     doc: &SourceDocument,
     key: &str,

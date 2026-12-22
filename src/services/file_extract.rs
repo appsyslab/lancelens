@@ -160,25 +160,21 @@ fn extract_pdf(bytes: &[u8], mime_type: String, byte_size: u64) -> ExtractedFile
     let mut text = extract_pdf_text_tokens(bytes);
     let mut needs_ocr = is_low_text_density(&text, page_count);
 
-    if needs_ocr {
-        if let Some(pdftotext_out) = extract_pdf_via_pdftotext(bytes) {
-            if !is_low_text_density(&pdftotext_out, page_count)
-                || readable_char_count(&pdftotext_out) > readable_char_count(&text)
-            {
-                text = pdftotext_out;
-                needs_ocr = is_low_text_density(&text, page_count);
-            }
-        }
+    if needs_ocr
+        && let Some(pdftotext_out) = extract_pdf_via_pdftotext(bytes)
+        && (!is_low_text_density(&pdftotext_out, page_count)
+            || readable_char_count(&pdftotext_out) > readable_char_count(&text))
+    {
+        text = pdftotext_out;
+        needs_ocr = is_low_text_density(&text, page_count);
     }
 
-    if needs_ocr {
-        if let Some(ocr_out) = extract_pdf_via_tesseract(bytes) {
-            if !is_low_text_density(&ocr_out, page_count) || readable_char_count(&ocr_out) > readable_char_count(&text)
-            {
-                text = ocr_out;
-                needs_ocr = is_low_text_density(&text, page_count);
-            }
-        }
+    if needs_ocr
+        && let Some(ocr_out) = extract_pdf_via_tesseract(bytes)
+        && (!is_low_text_density(&ocr_out, page_count) || readable_char_count(&ocr_out) > readable_char_count(&text))
+    {
+        text = ocr_out;
+        needs_ocr = is_low_text_density(&text, page_count);
     }
 
     ExtractedFile {
@@ -321,22 +317,23 @@ fn extract_pdf_text_tokens(bytes: &[u8]) -> String {
             continue;
         }
 
-        if in_text_object && bytes[pos] == b'[' {
-            if let Some((array_tokens, next_pos)) = read_pdf_tj_array(bytes, pos) {
-                let mut k = next_pos;
-                while k < bytes.len() && bytes[k].is_ascii_whitespace() {
-                    k += 1;
+        if in_text_object
+            && bytes[pos] == b'['
+            && let Some((array_tokens, next_pos)) = read_pdf_tj_array(bytes, pos)
+        {
+            let mut k = next_pos;
+            while k < bytes.len() && bytes[k].is_ascii_whitespace() {
+                k += 1;
+            }
+            if bytes[k..].starts_with(b"TJ") && is_token_boundary(bytes, k, 2) {
+                if !array_tokens.trim().is_empty() {
+                    segments.push(array_tokens);
                 }
-                if bytes[k..].starts_with(b"TJ") && is_token_boundary(bytes, k, 2) {
-                    if !array_tokens.trim().is_empty() {
-                        segments.push(array_tokens);
-                    }
-                    pos = k + 2;
-                    continue;
-                }
-                pos = next_pos;
+                pos = k + 2;
                 continue;
             }
+            pos = next_pos;
+            continue;
         }
 
         pos += 1;
