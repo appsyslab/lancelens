@@ -89,11 +89,7 @@ const TYPE_STYLES: Record<string, string> = {
     number: 'bg-stone-container text-ink border border-hairline',
 };
 
-function renderHighlightedSnippet(
-    text: string,
-    fields: PreviewFieldResult[],
-    focusedKey: string | null,
-): ReactNode {
+function renderHighlightedSnippet(text: string, fields: PreviewFieldResult[], focusedKey: string | null): ReactNode {
     const spans = fields
         .filter((f) => f.found && f.char_end > f.char_start && f.char_end <= text.length)
         .filter((f) => (focusedKey ? f.field_key === focusedKey : true))
@@ -169,10 +165,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
     );
 
     const addFieldRow = () => {
-        setNewFields((prev) => [
-            ...prev,
-            { key: '', label: '', data_type: 'string', prompt: '', required: false },
-        ]);
+        setNewFields((prev) => [...prev, { key: '', label: '', data_type: 'string', prompt: '', required: false }]);
     };
 
     const removeFieldRow = (idx: number) => {
@@ -264,8 +257,8 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
             actions={
                 <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded border border-hairline bg-stone px-2.5 py-1 font-mono text-[11px] font-medium text-ink-muted tabular-nums">
-                        <Coins className="h-3.5 w-3.5 text-review" />$
-                        {preview.input_rate_per_million_usd.toFixed(3)}/M input · $0 output
+                        <Coins className="h-3.5 w-3.5 text-review" />${preview.input_rate_per_million_usd.toFixed(3)}/M
+                        input · $0 output
                     </span>
                     <button
                         type="button"
@@ -284,8 +277,8 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                 <div className="mb-5 flex items-start gap-2.5 rounded-md border border-conflict/25 bg-conflict-tint px-4 py-3 text-xs text-conflict-ink">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-conflict" />
                     <div>
-                        <span className="font-semibold">Landbase API fallback:</span> {liveError} —
-                        showing local exact-span preview instead. Check{' '}
+                        <span className="font-semibold">Landbase API fallback:</span> {liveError} — showing local
+                        exact-span preview instead. Check{' '}
                         <code className="font-mono font-medium">LANDBASE_API_KEY</code> and{' '}
                         <code className="font-mono font-medium">LANDBASE_API_URL</code> in{' '}
                         <code className="font-mono font-medium">.env</code>.
@@ -295,9 +288,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
 
             <div
                 className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md border px-4 py-3 ${
-                    isLiveLandmark
-                        ? 'border-verified/25 bg-verified-tint'
-                        : 'border-hairline bg-paper-white'
+                    isLiveLandmark ? 'border-verified/25 bg-verified-tint' : 'border-hairline bg-paper-white'
                 }`}
             >
                 <div className="flex items-center gap-3">
@@ -308,11 +299,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                                 : 'bg-review-tint text-review border border-review/20'
                         }`}
                     >
-                        {isLiveLandmark ? (
-                            <ShieldCheck className="h-4 w-4" />
-                        ) : (
-                            <Lock className="h-4 w-4" />
-                        )}
+                        {isLiveLandmark ? <ShieldCheck className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
                     </div>
                     <div>
                         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink">
@@ -331,11 +318,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                                 {preview.origin}
                             </span>
                         </div>
-                        <p
-                            className={`mt-0.5 text-[11px] ${
-                                isLiveLandmark ? 'text-verified' : 'text-ink-muted'
-                            }`}
-                        >
+                        <p className={`mt-0.5 text-[11px] ${isLiveLandmark ? 'text-verified' : 'text-ink-muted'}`}>
                             {isLiveLandmark
                                 ? 'BYOK Landbase key configured. Dry-run previews estimate token spend before indexing the full collection.'
                                 : 'No documents leave this machine. Local exact-span preview simulates Landmark-1 output before you add an API key.'}
@@ -355,10 +338,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
 
             {showCreate && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div
-                        className="fixed inset-0 bg-ink/35 backdrop-blur-[1px]"
-                        onClick={() => setShowCreate(false)}
-                    />
+                    <div className="fixed inset-0 bg-ink/35 backdrop-blur-[1px]" onClick={() => setShowCreate(false)} />
                     <form
                         onSubmit={createTemplate}
                         className="relative z-10 w-full max-w-2xl rounded-lg border border-hairline bg-paper-white p-6 shadow-xl"
@@ -384,9 +364,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
 
                         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <label className="flex flex-col gap-1">
-                                <span className="text-xs font-semibold text-ink">
-                                    Template name
-                                </span>
+                                <span className="text-xs font-semibold text-ink">Template name</span>
                                 <input
                                     type="text"
                                     required
@@ -434,17 +412,13 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                                         <input
                                             type="text"
                                             value={field.label}
-                                            onChange={(e) =>
-                                                updateFieldRow(idx, { label: e.target.value })
-                                            }
+                                            onChange={(e) => updateFieldRow(idx, { label: e.target.value })}
                                             placeholder="Field label"
                                             className="col-span-3 rounded border border-hairline bg-paper-white px-2.5 py-1.5 text-xs text-ink outline-none focus:border-navy focus:ring-1 focus:ring-navy"
                                         />
                                         <select
                                             value={field.data_type}
-                                            onChange={(e) =>
-                                                updateFieldRow(idx, { data_type: e.target.value })
-                                            }
+                                            onChange={(e) => updateFieldRow(idx, { data_type: e.target.value })}
                                             className="col-span-2 rounded border border-hairline bg-paper-white px-2 py-1.5 font-mono text-[11px] text-ink outline-none focus:border-navy focus:ring-1 focus:ring-navy"
                                         >
                                             <option value="string">string</option>
@@ -456,9 +430,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                                         <input
                                             type="text"
                                             value={field.prompt}
-                                            onChange={(e) =>
-                                                updateFieldRow(idx, { prompt: e.target.value })
-                                            }
+                                            onChange={(e) => updateFieldRow(idx, { prompt: e.target.value })}
                                             placeholder="Landmark-1 extraction prompt..."
                                             className="col-span-6 rounded border border-hairline bg-paper-white px-2.5 py-1.5 text-xs text-ink outline-none focus:border-navy focus:ring-1 focus:ring-navy"
                                         />
@@ -513,9 +485,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                         <div
                             key={template.id}
                             className={`group flex flex-col rounded-md border bg-paper-white p-4 text-left transition ${
-                                isActive
-                                    ? 'border-navy ring-1 ring-navy/20'
-                                    : 'border-hairline hover:border-navy/40'
+                                isActive ? 'border-navy ring-1 ring-navy/20' : 'border-hairline hover:border-navy/40'
                             }`}
                         >
                             <div className="flex w-full items-start justify-between gap-2">
@@ -594,8 +564,8 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                     </div>
                     <div className="px-4 py-3 border-b border-hairline bg-paper">
                         <p className="text-xs leading-relaxed text-ink-muted">
-                            Natural-language prompts guide Landmark-1 System One extraction with
-                            exact character-span grounding.
+                            Natural-language prompts guide Landmark-1 System One extraction with exact character-span
+                            grounding.
                         </p>
                     </div>
 
@@ -603,9 +573,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                         {activeTemplate?.fields.map((field) => (
                             <li key={field.key} className="px-4 py-3.5 transition hover:bg-paper/60">
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xs font-semibold text-ink">
-                                        {field.label}
-                                    </span>
+                                    <span className="text-xs font-semibold text-ink">{field.label}</span>
                                     <span
                                         className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
                                             TYPE_STYLES[field.data_type] ?? TYPE_STYLES.string
@@ -619,12 +587,8 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                                         </span>
                                     )}
                                 </div>
-                                <div className="mt-1 font-mono text-[11px] font-medium text-navy">
-                                    {field.key}
-                                </div>
-                                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                                    {field.prompt}
-                                </p>
+                                <div className="mt-1 font-mono text-[11px] font-medium text-navy">{field.key}</div>
+                                <p className="mt-1 text-xs leading-relaxed text-ink-muted">{field.prompt}</p>
                             </li>
                         ))}
                     </ul>
@@ -634,9 +598,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                     <div className="overflow-hidden rounded-md border border-hairline bg-paper-white">
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-stone px-4 py-2.5">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="font-display text-sm font-semibold text-ink">
-                                    Dry-run cost estimate
-                                </h2>
+                                <h2 className="font-display text-sm font-semibold text-ink">Dry-run cost estimate</h2>
                                 <span className="rounded-full bg-review-tint px-2.5 py-0.5 font-mono text-[11px] font-medium text-review tabular-nums">
                                     ${preview.input_rate_per_million_usd.toFixed(3)}/M input · $0 output
                                 </span>
@@ -679,9 +641,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                             </div>
 
                             <div className="px-4 py-3.5">
-                                <div className="text-[11px] font-semibold text-ink-muted">
-                                    Landmark-1 pricing
-                                </div>
+                                <div className="text-[11px] font-semibold text-ink-muted">Landmark-1 pricing</div>
                                 <div className="mt-1 font-mono text-lg font-semibold text-navy tabular-nums">
                                     ${preview.input_rate_per_million_usd.toFixed(3)}/M
                                 </div>
@@ -715,34 +675,26 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                                             <span>
                                                 {foundCount}/{doc.fields.length} spans matched
                                             </span>
-                                            <span className="text-ink-subtle">
-                                                ~{doc.estimated_tokens} tok
-                                            </span>
+                                            <span className="text-ink-subtle">~{doc.estimated_tokens} tok</span>
                                         </div>
                                     </div>
 
                                     <div className="p-4">
                                         <pre className="max-h-52 overflow-y-auto rounded border border-hairline bg-paper p-3.5 font-sans text-xs leading-relaxed whitespace-pre-wrap text-ink">
-                                            {renderHighlightedSnippet(
-                                                doc.snippet_text,
-                                                doc.fields,
-                                                focusedKey,
-                                            )}
+                                            {renderHighlightedSnippet(doc.snippet_text, doc.fields, focusedKey)}
                                         </pre>
 
                                         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                                             {doc.fields.map((field) => {
                                                 const isFocused = focusedKey === field.field_key;
                                                 const meetsThreshold =
-                                                    field.confidence >=
-                                                    settings.confidence_threshold;
+                                                    field.confidence >= settings.confidence_threshold;
                                                 return (
                                                     <button
                                                         key={field.field_key}
                                                         type="button"
                                                         onClick={() =>
-                                                            field.found &&
-                                                            toggleFocus(doc.doc_id, field.field_key)
+                                                            field.found && toggleFocus(doc.doc_id, field.field_key)
                                                         }
                                                         disabled={!field.found}
                                                         className={`flex items-start justify-between gap-2 rounded border px-3 py-2 text-left transition ${
@@ -769,9 +721,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                                                                 )}
                                                             </div>
                                                             <div className="mt-0.5 truncate text-xs font-semibold text-ink">
-                                                                {field.found
-                                                                    ? field.value_normalized
-                                                                    : 'No span match'}
+                                                                {field.found ? field.value_normalized : 'No span match'}
                                                             </div>
                                                         </div>
                                                         {field.found && (
@@ -783,14 +733,10 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                                                                             : 'bg-review-tint text-review'
                                                                     }`}
                                                                 >
-                                                                    {Math.round(
-                                                                        field.confidence * 100,
-                                                                    )}
-                                                                    %
+                                                                    {Math.round(field.confidence * 100)}%
                                                                 </div>
                                                                 <div className="mt-1 font-mono text-[10px] text-ink-subtle">
-                                                                    [{field.char_start}–
-                                                                    {field.char_end}]
+                                                                    [{field.char_start}–{field.char_end}]
                                                                 </div>
                                                             </div>
                                                         )}

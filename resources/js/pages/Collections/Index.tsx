@@ -1,20 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    Download,
-    Pencil,
-    Search,
-    Upload,
-} from 'lucide-react';
+import { AlertTriangle, Download, Pencil, Search, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { SpanInspector } from '../../components/SpanInspector';
 import { StudioLayout } from '../../layouts/StudioLayout';
-import type {
-    ExtractedField,
-    GridRow,
-    GridSummary,
-    SourceDocument,
-} from '../../types/lancelens';
+import type { ExtractedField, GridRow, GridSummary, SourceDocument } from '../../types/lancelens';
 import { formatCurrency } from '../../types/lancelens';
 
 interface Props {
@@ -90,10 +79,7 @@ export default function CollectionsIndex({ rows, summary, sources, tableVersion 
         });
     }, [rows, search, filter]);
 
-    const reviewRowCount = useMemo(
-        () => rows.filter((r) => r.needs_review_count > 0 || r.has_conflict).length,
-        [rows],
-    );
+    const reviewRowCount = useMemo(() => rows.filter((r) => r.needs_review_count > 0 || r.has_conflict).length, [rows]);
 
     const filteredTotalValue = useMemo(
         () => filteredRows.reduce((acc, r) => acc + (r.annual_value?.numeric_value ?? 0), 0),
@@ -144,7 +130,7 @@ export default function CollectionsIndex({ rows, summary, sources, tableVersion 
         URL.revokeObjectURL(url);
     };
 
-    const activeSource = selectedField ? sourceMap.get(selectedField.doc_id) ?? null : null;
+    const activeSource = selectedField ? (sourceMap.get(selectedField.doc_id) ?? null) : null;
 
     return (
         <StudioLayout
@@ -314,10 +300,7 @@ export default function CollectionsIndex({ rows, summary, sources, tableVersion 
                         <tbody className="divide-y divide-hairline bg-paper-white">
                             {filteredRows.length === 0 ? (
                                 <tr>
-                                    <td
-                                        colSpan={8}
-                                        className="px-4 py-10 text-center text-xs text-ink-subtle"
-                                    >
+                                    <td colSpan={8} className="px-4 py-10 text-center text-xs text-ink-subtle">
                                         No documents match the current filter.
                                     </td>
                                 </tr>
@@ -426,39 +409,25 @@ export default function CollectionsIndex({ rows, summary, sources, tableVersion 
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1 tabular-nums">
                     <div>
                         <span className="text-ink-subtle">Count: </span>
-                        <span className="font-semibold text-ink">
-                            {filteredRows.length} docs
-                        </span>
+                        <span className="font-semibold text-ink">{filteredRows.length} docs</span>
                     </div>
                     <div>
                         <span className="text-ink-subtle">Sum: </span>
-                        <span className="font-semibold text-ink">
-                            {formatCurrency(filteredTotalValue)}
-                        </span>
+                        <span className="font-semibold text-ink">{formatCurrency(filteredTotalValue)}</span>
                     </div>
                     <div>
                         <span className="text-ink-subtle">Avg: </span>
-                        <span className="font-semibold text-ink">
-                            {formatCurrency(filteredAvgValue)}
-                        </span>
+                        <span className="font-semibold text-ink">{formatCurrency(filteredAvgValue)}</span>
                     </div>
                     <div>
                         <span className="text-ink-subtle">Verified: </span>
-                        <span className="font-semibold text-verified">
-                            {summary.verified_percent.toFixed(0)}%
-                        </span>
+                        <span className="font-semibold text-verified">{summary.verified_percent.toFixed(0)}%</span>
                     </div>
                 </div>
-                <span className="font-mono text-[11px] text-ink-subtle">
-                    Deterministic Arrow rollups (0 LLMs)
-                </span>
+                <span className="font-mono text-[11px] text-ink-subtle">Deterministic Arrow rollups (0 LLMs)</span>
             </footer>
 
-            <SpanInspector
-                field={selectedField}
-                source={activeSource}
-                onClose={() => setSelectedField(null)}
-            />
+            <SpanInspector field={selectedField} source={activeSource} onClose={() => setSelectedField(null)} />
         </StudioLayout>
     );
 }
@@ -488,8 +457,7 @@ function Cell({
     const isConflict = Boolean(field.conflict_note);
     const isReview = field.review_status === 'needs_review';
     const isOverridden = field.review_status === 'overridden';
-    const isVerified =
-        field.review_status === 'approved' || field.origin === 'human_verified';
+    const isVerified = field.review_status === 'approved' || field.origin === 'human_verified';
 
     let cellTone = emphasis
         ? 'font-semibold text-ink hover:bg-stone-container/80'
@@ -515,10 +483,7 @@ function Cell({
                 } ${cellTone} ${isSelected ? 'ring-1 ring-navy' : ''}`}
             >
                 {!isConflict && !isReview && !isOverridden && isVerified && (
-                    <span
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-verified"
-                        aria-label="Verified"
-                    />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-verified" aria-label="Verified" />
                 )}
                 {isOverridden && <Pencil className="h-3 w-3 shrink-0" />}
                 <span>{field.value_normalized}</span>

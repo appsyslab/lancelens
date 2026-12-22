@@ -140,11 +140,7 @@ export default function AskIndex({
     const runQuery = (nextQ: string, nextMode: AskMode = mode) => {
         const trimmed = nextQ.trim();
         if (!trimmed) return;
-        router.get(
-            '/ask',
-            { q: trimmed, mode: nextMode },
-            { preserveState: true, preserveScroll: true },
-        );
+        router.get('/ask', { q: trimmed, mode: nextMode }, { preserveState: true, preserveScroll: true });
     };
 
     const handleSubmit = (e: FormEvent) => {
@@ -184,9 +180,7 @@ export default function AskIndex({
         });
     };
 
-    const activeSource = activeSpan
-        ? (sources.find((s) => s.doc_id === activeSpan.doc_id) ?? null)
-        : null;
+    const activeSource = activeSpan ? (sources.find((s) => s.doc_id === activeSpan.doc_id) ?? null) : null;
 
     const isDeterministic = response?.engine === 'deterministic_code';
     const embeddingProvider = response?.embedding_provider || 'lexical_hash_fallback';
@@ -194,24 +188,18 @@ export default function AskIndex({
 
     const avgBm25 =
         response && response.citations.length > 0
-            ? response.citations.reduce((sum, c) => sum + c.bm25_score, 0) /
-              response.citations.length
+            ? response.citations.reduce((sum, c) => sum + c.bm25_score, 0) / response.citations.length
             : 0;
     const avgVector =
         response && response.citations.length > 0
-            ? response.citations.reduce((sum, c) => sum + c.vector_sim_est, 0) /
-              response.citations.length
+            ? response.citations.reduce((sum, c) => sum + c.vector_sim_est, 0) / response.citations.length
             : 0;
     const avgRrf =
         response && response.citations.length > 0
-            ? response.citations.reduce((sum, c) => sum + c.combined_rrf, 0) /
-              response.citations.length
+            ? response.citations.reduce((sum, c) => sum + c.combined_rrf, 0) / response.citations.length
             : 0;
     const uniqueDocCount = response
-        ? new Set([
-              ...response.citations.map((c) => c.doc_id),
-              ...response.row_evidence.map((r) => r.doc_id),
-          ]).size
+        ? new Set([...response.citations.map((c) => c.doc_id), ...response.row_evidence.map((r) => r.doc_id)]).size
         : 0;
 
     return (
@@ -243,15 +231,9 @@ export default function AskIndex({
                                                 : 'border-hairline bg-paper text-ink-muted hover:bg-stone hover:text-ink'
                                         }`}
                                     >
-                                        {option.value === 'deterministic' && (
-                                            <Code2 className="h-3.5 w-3.5" />
-                                        )}
-                                        {option.value === 'hybrid' && (
-                                            <Sparkles className="h-3.5 w-3.5" />
-                                        )}
-                                        {option.value === 'auto' && (
-                                            <Search className="h-3.5 w-3.5" />
-                                        )}
+                                        {option.value === 'deterministic' && <Code2 className="h-3.5 w-3.5" />}
+                                        {option.value === 'hybrid' && <Sparkles className="h-3.5 w-3.5" />}
+                                        {option.value === 'auto' && <Search className="h-3.5 w-3.5" />}
                                         <span>{option.label}</span>
                                         <span
                                             className={`hidden text-[10px] font-medium sm:inline ${
@@ -293,9 +275,7 @@ export default function AskIndex({
                     </form>
 
                     <div className="mt-4 flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] font-semibold text-ink-subtle">
-                            Suggested queries:
-                        </span>
+                        <span className="text-[11px] font-semibold text-ink-subtle">Suggested queries:</span>
                         {starterPrompts.map((prompt) => (
                             <button
                                 key={prompt}
@@ -368,56 +348,39 @@ export default function AskIndex({
                                             </div>
                                             <div className="space-y-1.5">
                                                 <div className="flex justify-between gap-2">
-                                                    <span className="text-ink-muted">
-                                                        Engine type
-                                                    </span>
+                                                    <span className="text-ink-muted">Engine type</span>
                                                     <span className="font-mono font-medium text-ink">
                                                         {response.engine}
                                                     </span>
                                                 </div>
                                                 <div className="flex justify-between gap-2">
-                                                    <span className="text-ink-muted">
-                                                        Requested → Resolved
-                                                    </span>
+                                                    <span className="text-ink-muted">Requested → Resolved</span>
                                                     <span className="font-mono font-medium text-ink">
-                                                        {response.requested_mode} →{' '}
-                                                        {response.resolved_mode}
+                                                        {response.requested_mode} → {response.resolved_mode}
                                                     </span>
                                                 </div>
                                                 <div className="flex justify-between gap-2">
-                                                    <span className="text-ink-muted">
-                                                        Lexical index
-                                                    </span>
-                                                    <span className="font-mono font-medium text-ink">
-                                                        FTS BM25
-                                                    </span>
+                                                    <span className="text-ink-muted">Lexical index</span>
+                                                    <span className="font-mono font-medium text-ink">FTS BM25</span>
                                                 </div>
                                                 <div className="flex justify-between gap-2">
-                                                    <span className="text-ink-muted">
-                                                        Embedding provider
-                                                    </span>
+                                                    <span className="text-ink-muted">Embedding provider</span>
                                                     <span
                                                         className={`font-mono font-medium ${
-                                                            isDenseLive
-                                                                ? 'text-verified'
-                                                                : 'text-ink-muted'
+                                                            isDenseLive ? 'text-verified' : 'text-ink-muted'
                                                         }`}
                                                     >
                                                         {embeddingProvider}
                                                     </span>
                                                 </div>
                                                 <div className="flex justify-between gap-2">
-                                                    <span className="text-ink-muted">
-                                                        Query latency
-                                                    </span>
+                                                    <span className="text-ink-muted">Query latency</span>
                                                     <span className="font-mono font-medium text-verified tabular-nums">
                                                         38 ms (p95 &lt; 50 ms)
                                                     </span>
                                                 </div>
                                                 <div className="flex justify-between gap-2 border-t border-hairline pt-1.5">
-                                                    <span className="text-ink-muted">
-                                                        Matched evidence
-                                                    </span>
+                                                    <span className="text-ink-muted">Matched evidence</span>
                                                     <span className="font-mono font-medium text-ink tabular-nums">
                                                         {response.row_evidence.length} rows ·{' '}
                                                         {response.citations.length} chunks
@@ -431,16 +394,8 @@ export default function AskIndex({
                                                 <div className="text-[11px] font-semibold tracking-wide text-ink-subtle uppercase">
                                                     Mean Score Decomposition
                                                 </div>
-                                                <ScoreBar
-                                                    label="Combined RRF"
-                                                    value={avgRrf}
-                                                    color="bg-navy"
-                                                />
-                                                <ScoreBar
-                                                    label="BM25 Lexical"
-                                                    value={avgBm25}
-                                                    color="bg-verified"
-                                                />
+                                                <ScoreBar label="Combined RRF" value={avgRrf} color="bg-navy" />
+                                                <ScoreBar label="BM25 Lexical" value={avgBm25} color="bg-verified" />
                                                 <ScoreBar
                                                     label="Vector Cosine Sim"
                                                     value={avgVector}
@@ -491,9 +446,7 @@ export default function AskIndex({
                                             {response.engine}
                                         </span>
                                     </div>
-                                    <p className="text-xs text-ink-muted">
-                                        {response.routing_reason}
-                                    </p>
+                                    <p className="text-xs text-ink-muted">{response.routing_reason}</p>
                                 </div>
 
                                 {response.metric_value && (
@@ -508,9 +461,7 @@ export default function AskIndex({
                                 )}
                             </div>
 
-                            <p className="mt-4 text-sm leading-relaxed text-ink">
-                                {response.answer}
-                            </p>
+                            <p className="mt-4 text-sm leading-relaxed text-ink">{response.answer}</p>
 
                             {response.sql_equivalent && (
                                 <div className="mt-4 overflow-hidden rounded-md border border-hairline bg-stone">
@@ -555,9 +506,7 @@ export default function AskIndex({
                                                     onClick={() => openRowSpan(row)}
                                                     className="cursor-pointer transition hover:bg-stone/70"
                                                 >
-                                                    <td className="px-5 py-3 font-semibold text-ink">
-                                                        {row.vendor}
-                                                    </td>
+                                                    <td className="px-5 py-3 font-semibold text-ink">{row.vendor}</td>
                                                     <td className="px-4 py-3 text-xs text-ink-muted">
                                                         {row.field_label}
                                                     </td>
@@ -566,15 +515,12 @@ export default function AskIndex({
                                                         {row.note && (
                                                             <div className="mt-1 inline-flex items-center gap-1 rounded bg-review-tint px-1.5 py-0.5 text-[11px] font-normal text-review">
                                                                 <AlertTriangle className="h-3 w-3 shrink-0" />
-                                                                <span className="line-clamp-1">
-                                                                    {row.note}
-                                                                </span>
+                                                                <span className="line-clamp-1">{row.note}</span>
                                                             </div>
                                                         )}
                                                     </td>
                                                     <td className="px-4 py-3 font-mono text-[11px] text-navy tabular-nums">
-                                                        p.{row.page_number} · [char {row.char_start}
-                                                        –{row.char_end}]
+                                                        p.{row.page_number} · [char {row.char_start}–{row.char_end}]
                                                     </td>
                                                     <td className="px-5 py-3 text-right">
                                                         <span className="inline-flex items-center gap-1 rounded border border-hairline bg-paper-white px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-stone">
@@ -617,9 +563,7 @@ export default function AskIndex({
                                             <div className="flex w-full items-center justify-between gap-2">
                                                 <div className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-ink">
                                                     <FileText className="h-3.5 w-3.5 shrink-0 text-navy" />
-                                                    <span className="truncate font-mono">
-                                                        {citation.filename}
-                                                    </span>
+                                                    <span className="truncate font-mono">{citation.filename}</span>
                                                 </div>
                                                 <span className="shrink-0 rounded-full bg-verified-tint px-2 py-0.5 font-mono text-[10px] font-semibold text-verified tabular-nums">
                                                     RRF {citation.combined_rrf.toFixed(2)}
@@ -665,9 +609,9 @@ export default function AskIndex({
                             Search indexed contracts in LanceDB
                         </h2>
                         <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-ink-muted">
-                            Aggregation and compliance questions run pure Rust math with explicit
-                            SQL-equivalent formulas. Clause questions use hybrid BM25 + semantic
-                            retrieval with clickable character-span proofs.
+                            Aggregation and compliance questions run pure Rust math with explicit SQL-equivalent
+                            formulas. Clause questions use hybrid BM25 + semantic retrieval with clickable
+                            character-span proofs.
                         </p>
                     </section>
                 )}
@@ -676,22 +620,15 @@ export default function AskIndex({
             {/* Legal Paper Span-Proof Inspector Drawer */}
             {activeSpan && (
                 <div className="fixed inset-0 z-50 flex justify-end">
-                    <div
-                        className="fixed inset-0 bg-ink/25 backdrop-blur-[1px]"
-                        onClick={() => setActiveSpan(null)}
-                    />
+                    <div className="fixed inset-0 bg-ink/25 backdrop-blur-[1px]" onClick={() => setActiveSpan(null)} />
                     <aside className="relative z-10 flex h-full w-full max-w-[480px] flex-col border-l border-hairline bg-paper-white shadow-xl">
                         <header className="flex items-start justify-between gap-3 border-b border-hairline bg-stone px-5 py-4">
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 text-xs text-ink-muted">
                                     <FileText className="h-3.5 w-3.5 shrink-0 text-navy" />
-                                    <span className="truncate font-mono font-medium">
-                                        {activeSpan.filename}
-                                    </span>
+                                    <span className="truncate font-mono font-medium">{activeSpan.filename}</span>
                                     <span>·</span>
-                                    <span className="font-mono tabular-nums">
-                                        p.{activeSpan.page_number}
-                                    </span>
+                                    <span className="font-mono tabular-nums">p.{activeSpan.page_number}</span>
                                 </div>
                                 <h2 className="mt-1 font-display text-base font-semibold tracking-tight text-ink">
                                     {activeSpan.title}
@@ -714,8 +651,7 @@ export default function AskIndex({
                                 </span>
                                 {activeSource && (
                                     <span>
-                                        store: {activeSource.storage_mode} (
-                                        {formatBytes(activeSource.file_size_bytes)})
+                                        store: {activeSource.storage_mode} ({formatBytes(activeSource.file_size_bytes)})
                                     </span>
                                 )}
                             </div>
@@ -729,9 +665,7 @@ export default function AskIndex({
 
                             <div className="mt-5">
                                 <div className="mb-2 flex items-center justify-between gap-2">
-                                    <span className="text-xs font-semibold text-ink">
-                                        Exact source grounding
-                                    </span>
+                                    <span className="text-xs font-semibold text-ink">Exact source grounding</span>
                                     {activeSource && (
                                         <span className="truncate font-mono text-[11px] text-ink-subtle">
                                             {activeSource.external_uri}
@@ -741,14 +675,8 @@ export default function AskIndex({
                                 {activeSource ? (
                                     (() => {
                                         const text = activeSource.full_text;
-                                        const start = Math.max(
-                                            0,
-                                            Math.min(activeSpan.char_start, text.length),
-                                        );
-                                        const end = Math.max(
-                                            start,
-                                            Math.min(activeSpan.char_end, text.length),
-                                        );
+                                        const start = Math.max(0, Math.min(activeSpan.char_start, text.length));
+                                        const end = Math.max(start, Math.min(activeSpan.char_end, text.length));
                                         const before = text.slice(0, start);
                                         const match = text.slice(start, end);
                                         const after = text.slice(end);

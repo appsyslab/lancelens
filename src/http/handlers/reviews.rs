@@ -34,12 +34,7 @@ pub async fn index() -> Page {
     let resolved: Vec<_> = db
         .extractions
         .iter()
-        .filter(|e| {
-            matches!(
-                e.review_status,
-                ReviewStatus::Approved | ReviewStatus::Overridden
-            )
-        })
+        .filter(|e| matches!(e.review_status, ReviewStatus::Approved | ReviewStatus::Overridden))
         .cloned()
         .collect();
 
@@ -78,10 +73,7 @@ pub async fn store(Valid(input): Valid<ReviewDecisionInput>) -> laravel::Result<
                 {
                     let cleaned = val.trim().to_string();
                     if field.data_type == "currency"
-                        && let Ok(n) = cleaned
-                            .trim_start_matches('$')
-                            .replace(',', "")
-                            .parse::<f64>()
+                        && let Ok(n) = cleaned.trim_start_matches('$').replace(',', "").parse::<f64>()
                     {
                         field.numeric_value = Some(n);
                     }

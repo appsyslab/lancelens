@@ -107,19 +107,13 @@ export function StudioLayout({ children, title, subtitle, actions }: StudioLayou
                         <Layers className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                        <div className="font-display text-sm font-semibold tracking-tight text-ink">
-                            LanceLens
-                        </div>
-                        <div className="text-[11px] leading-tight text-ink-subtle">
-                            Analyst workbench
-                        </div>
+                        <div className="font-display text-sm font-semibold tracking-tight text-ink">LanceLens</div>
+                        <div className="text-[11px] leading-tight text-ink-subtle">Analyst workbench</div>
                     </div>
                 </div>
 
                 <div className="px-3 pt-1 pb-3">
-                    <div className="px-1.5 pb-1.5 text-[11px] font-medium text-ink-subtle">
-                        Collection
-                    </div>
+                    <div className="px-1.5 pb-1.5 text-[11px] font-medium text-ink-subtle">Collection</div>
                     <div className="flex items-center gap-2 rounded border border-hairline bg-paper-white px-2.5 py-2 text-xs">
                         <Database className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
                         <span className="truncate font-medium text-ink">saas_contracts</span>
@@ -144,11 +138,7 @@ export function StudioLayout({ children, title, subtitle, actions }: StudioLayou
                                         : 'border border-transparent font-normal text-ink-muted hover:bg-stone-container hover:text-ink'
                                 }`}
                             >
-                                <Icon
-                                    className={`h-4 w-4 shrink-0 ${
-                                        active ? 'text-navy' : 'text-ink-subtle'
-                                    }`}
-                                />
+                                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-navy' : 'text-ink-subtle'}`} />
                                 <span className="truncate">{item.label}</span>
                                 {item.showBadge && reviewCount > 0 && (
                                     <span className="ml-auto rounded-full bg-review-tint px-1.5 py-0.5 text-[11px] leading-none font-semibold text-review tabular-nums">
@@ -176,15 +166,11 @@ export function StudioLayout({ children, title, subtitle, actions }: StudioLayou
 
                     <div
                         className={`flex items-center gap-2 rounded px-2.5 py-1.5 text-xs font-medium ${
-                            isLocal
-                                ? 'bg-verified-tint text-verified'
-                                : 'bg-override-tint text-override'
+                            isLocal ? 'bg-verified-tint text-verified' : 'bg-override-tint text-override'
                         }`}
                     >
                         <Lock className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">
-                            {isLocal ? '100% Local Mode' : 'BYOK External Key'}
-                        </span>
+                        <span className="truncate">{isLocal ? '100% Local Mode' : 'BYOK External Key'}</span>
                     </div>
                 </div>
             </aside>
@@ -195,9 +181,7 @@ export function StudioLayout({ children, title, subtitle, actions }: StudioLayou
                         <h1 className="truncate font-display text-[17px] leading-tight font-semibold tracking-tight text-ink">
                             {title}
                         </h1>
-                        {subtitle && (
-                            <p className="truncate text-xs text-ink-muted">{subtitle}</p>
-                        )}
+                        {subtitle && <p className="truncate text-xs text-ink-muted">{subtitle}</p>}
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                         {actions}

@@ -64,8 +64,8 @@ pub async fn upload(Valid(input): Valid<FileUploadInput>) -> laravel::Result<Red
         input.filename.trim().to_string()
     };
 
-    let raw_bytes = file_extract::decode_base64(&input.content_base64)
-        .unwrap_or_else(|| input.content_base64.as_bytes().to_vec());
+    let raw_bytes =
+        file_extract::decode_base64(&input.content_base64).unwrap_or_else(|| input.content_base64.as_bytes().to_vec());
     let raw_hash = parser::content_hash(&raw_bytes);
 
     if db.sources.iter().any(|s| s.content_hash == raw_hash) {
@@ -75,13 +75,7 @@ pub async fn upload(Valid(input): Valid<FileUploadInput>) -> laravel::Result<Red
     let extracted = file_extract::extract_bytes(&filename, &raw_bytes);
     let timestamp = "2026-12-18 12:35".to_string();
 
-    let doc = store::ingest_document(
-        &mut db,
-        filename,
-        "upload".into(),
-        extracted.text.clone(),
-        timestamp,
-    );
+    let doc = store::ingest_document(&mut db, filename, "upload".into(), extracted.text.clone(), timestamp);
 
     if let Some(entry) = db.sources.iter_mut().find(|s| s.doc_id == doc.doc_id) {
         entry.content_hash = raw_hash;

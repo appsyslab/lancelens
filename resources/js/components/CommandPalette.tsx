@@ -139,9 +139,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 setActiveIndex((prev) => (filtered.length === 0 ? 0 : (prev + 1) % filtered.length));
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                setActiveIndex((prev) =>
-                    filtered.length === 0 ? 0 : (prev - 1 + filtered.length) % filtered.length,
-                );
+                setActiveIndex((prev) => (filtered.length === 0 ? 0 : (prev - 1 + filtered.length) % filtered.length));
             } else if (e.key === 'Enter' && filtered[activeIndex]) {
                 e.preventDefault();
                 const target = filtered[activeIndex];
@@ -224,17 +222,11 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                                             >
                                                 {item.label}
                                             </span>
-                                            <span className="font-mono text-[10px] text-ink-subtle">
-                                                {item.href}
-                                            </span>
+                                            <span className="font-mono text-[10px] text-ink-subtle">{item.href}</span>
                                         </div>
-                                        <div className="truncate text-xs text-ink-subtle">
-                                            {item.description}
-                                        </div>
+                                        <div className="truncate text-xs text-ink-subtle">{item.description}</div>
                                     </div>
-                                    {isActive && (
-                                        <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-navy" />
-                                    )}
+                                    {isActive && <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-navy" />}
                                 </button>
                             );
                         })

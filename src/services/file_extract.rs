@@ -60,10 +60,8 @@ pub struct ExtractedFile {
     pub byte_size: u64,
 }
 
-const SCANNED_PDF_WARNING: &str =
-    "Image-only or scanned PDF detected — run OCR before Level 2 Landmark-1 extraction.";
-const DOCX_ARCHIVE_WARNING: &str =
-    "DOCX ZIP archive detected — full XML extraction requires an external unzip/DOCX step before Level 2 Landmark-1 extraction.";
+const SCANNED_PDF_WARNING: &str = "Image-only or scanned PDF detected — run OCR before Level 2 Landmark-1 extraction.";
+const DOCX_ARCHIVE_WARNING: &str = "DOCX ZIP archive detected — full XML extraction requires an external unzip/DOCX step before Level 2 Landmark-1 extraction.";
 
 pub fn is_inline_eligible(byte_size: u64) -> bool {
     byte_size < INLINE_MAX_BYTES
@@ -175,8 +173,7 @@ fn extract_pdf(bytes: &[u8], mime_type: String, byte_size: u64) -> ExtractedFile
 
     if needs_ocr {
         if let Some(ocr_out) = extract_pdf_via_tesseract(bytes) {
-            if !is_low_text_density(&ocr_out, page_count)
-                || readable_char_count(&ocr_out) > readable_char_count(&text)
+            if !is_low_text_density(&ocr_out, page_count) || readable_char_count(&ocr_out) > readable_char_count(&text)
             {
                 text = ocr_out;
                 needs_ocr = is_low_text_density(&text, page_count);
@@ -206,11 +203,7 @@ fn is_low_text_density(text: &str, page_count: usize) -> bool {
 
 fn extract_pdf_via_pdftotext(bytes: &[u8]) -> Option<String> {
     let tmp = TempFile::write("pdf", "pdf", bytes)?;
-    let output = Command::new("pdftotext")
-        .arg(&tmp.0)
-        .arg("-")
-        .output()
-        .ok()?;
+    let output = Command::new("pdftotext").arg(&tmp.0).arg("-").output().ok()?;
     if !output.status.success() {
         return None;
     }
@@ -255,18 +248,12 @@ fn extract_pdf_via_tesseract(bytes: &[u8]) -> Option<String> {
 
     let mut pages = Vec::new();
     for img_path in page_images {
-        let ocr_output = match Command::new("tesseract")
-            .arg(&img_path)
-            .arg("stdout")
-            .output()
-        {
+        let ocr_output = match Command::new("tesseract").arg(&img_path).arg("stdout").output() {
             Ok(out) => out,
             Err(_) => return None,
         };
         if ocr_output.status.success() {
-            let page_text = String::from_utf8_lossy(&ocr_output.stdout)
-                .trim()
-                .to_string();
+            let page_text = String::from_utf8_lossy(&ocr_output.stdout).trim().to_string();
             if !page_text.is_empty() {
                 pages.push(page_text);
             }
@@ -355,21 +342,15 @@ fn extract_pdf_text_tokens(bytes: &[u8]) -> String {
         pos += 1;
     }
 
-    segments
-        .join(" ")
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
+    segments.join(" ").split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 fn is_token_boundary(bytes: &[u8], start: usize, len: usize) -> bool {
-    let before_ok = start == 0
-        || bytes[start - 1].is_ascii_whitespace()
-        || matches!(bytes[start - 1], b')' | b']' | b'>' | b'/');
+    let before_ok =
+        start == 0 || bytes[start - 1].is_ascii_whitespace() || matches!(bytes[start - 1], b')' | b']' | b'>' | b'/');
     let end = start + len;
-    let after_ok = end >= bytes.len()
-        || bytes[end].is_ascii_whitespace()
-        || matches!(bytes[end], b'(' | b'[' | b'<' | b'/');
+    let after_ok =
+        end >= bytes.len() || bytes[end].is_ascii_whitespace() || matches!(bytes[end], b'(' | b'[' | b'<' | b'/');
     before_ok && after_ok
 }
 

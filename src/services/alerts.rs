@@ -41,10 +41,7 @@ fn row_vendor(row: &GridRow) -> String {
 }
 
 fn row_annual_value(row: &GridRow) -> f64 {
-    row.annual_value
-        .as_ref()
-        .and_then(|f| f.numeric_value)
-        .unwrap_or(0.0)
+    row.annual_value.as_ref().and_then(|f| f.numeric_value).unwrap_or(0.0)
 }
 
 fn make_rule(
@@ -102,8 +99,7 @@ pub fn evaluate(db: &LanceLensDatabase) -> Vec<AlertRule> {
         .iter()
         .filter(|row| {
             row.liability_cap.as_ref().is_some_and(|f| {
-                f.value_normalized.to_lowercase().contains("0.5x")
-                    || f.value_raw.to_lowercase().contains("0.5x")
+                f.value_normalized.to_lowercase().contains("0.5x") || f.value_raw.to_lowercase().contains("0.5x")
             })
         })
         .map(|row| {
@@ -135,15 +131,9 @@ pub fn evaluate(db: &LanceLensDatabase) -> Vec<AlertRule> {
                 .annual_value
                 .as_ref()
                 .and_then(|f| f.conflict_note.as_deref())
-                .or_else(|| {
-                    row.liability_cap
-                        .as_ref()
-                        .and_then(|f| f.conflict_note.as_deref())
-                })
+                .or_else(|| row.liability_cap.as_ref().and_then(|f| f.conflict_note.as_deref()))
                 .map(str::to_string)
-                .unwrap_or_else(|| {
-                    format!("{} field(s) below confidence threshold", row.needs_review_count)
-                });
+                .unwrap_or_else(|| format!("{} field(s) below confidence threshold", row.needs_review_count));
             AlertMatch {
                 doc_id: row.doc_id.clone(),
                 filename: row.filename.clone(),

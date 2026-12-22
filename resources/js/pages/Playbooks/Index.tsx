@@ -39,12 +39,9 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                             <Code2 className="h-2.5 w-2.5" /> Deterministic
                         </span>
                     </div>
-                    <h3 className="mt-3 font-display text-sm font-semibold text-ink">
-                        Anomaly &amp; conflict check
-                    </h3>
+                    <h3 className="mt-3 font-display text-sm font-semibold text-ink">Anomaly &amp; conflict check</h3>
                     <p className="mt-1 text-xs text-ink-muted">
-                        Flags pricing discrepancies, missing clauses, and policy breaches with zero
-                        LLMs.
+                        Flags pricing discrepancies, missing clauses, and policy breaches with zero LLMs.
                     </p>
                 </button>
 
@@ -63,12 +60,9 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                             <Code2 className="h-2.5 w-2.5" /> Deterministic
                         </span>
                     </div>
-                    <h3 className="mt-3 font-display text-sm font-semibold text-ink">
-                        Compare matrix
-                    </h3>
+                    <h3 className="mt-3 font-display text-sm font-semibold text-ink">Compare matrix</h3>
                     <p className="mt-1 text-xs text-ink-muted">
-                        Side-by-side vendor comparison across renewal dates, caps, and payment
-                        terms.
+                        Side-by-side vendor comparison across renewal dates, caps, and payment terms.
                     </p>
                 </button>
 
@@ -87,12 +81,9 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                             <Sparkles className="h-2.5 w-2.5" /> Code + AI
                         </span>
                     </div>
-                    <h3 className="mt-3 font-display text-sm font-semibold text-ink">
-                        Executive brief
-                    </h3>
+                    <h3 className="mt-3 font-display text-sm font-semibold text-ink">Executive brief</h3>
                     <p className="mt-1 text-xs text-ink-muted">
-                        Exact deterministic spend rollups paired with a grounded renewal risk
-                        summary.
+                        Exact deterministic spend rollups paired with a grounded renewal risk summary.
                     </p>
                 </button>
             </div>
@@ -119,9 +110,7 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                                     }`}
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <span className="font-mono font-semibold text-ink">
-                                            {r.filename}
-                                        </span>
+                                        <span className="font-mono font-semibold text-ink">{r.filename}</span>
                                         <span
                                             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                                                 r.has_conflict
@@ -132,11 +121,7 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                                             {r.has_conflict ? 'Conflict' : 'Needs Review'}
                                         </span>
                                     </div>
-                                    <div
-                                        className={`mt-1.5 ${
-                                            r.has_conflict ? 'text-conflict-ink' : 'text-review'
-                                        }`}
-                                    >
+                                    <div className={`mt-1.5 ${r.has_conflict ? 'text-conflict-ink' : 'text-review'}`}>
                                         {r.annual_value?.conflict_note ||
                                             r.liability_cap?.conflict_note ||
                                             `${r.needs_review_count} field(s) below confidence threshold`}
@@ -171,9 +156,7 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                                     ] as const
                                 ).map(([label, getter]) => (
                                     <tr key={label} className="transition hover:bg-paper">
-                                        <td className="px-5 py-3 font-semibold text-ink-muted">
-                                            {label}
-                                        </td>
+                                        <td className="px-5 py-3 font-semibold text-ink-muted">{label}</td>
                                         {rows.slice(0, 4).map((r) => (
                                             <td
                                                 key={r.doc_id}
@@ -199,30 +182,21 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                         <div className="space-y-4 p-5 text-sm leading-relaxed">
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                 <div className="rounded-md border border-hairline bg-paper p-3.5">
-                                    <div className="text-xs font-medium text-ink-muted">
-                                        Committed spend
-                                    </div>
+                                    <div className="text-xs font-medium text-ink-muted">Committed spend</div>
                                     <div className="mt-1 font-display text-lg font-bold text-ink tabular-nums">
                                         {formatCurrency(summary.total_annual_value)}
                                     </div>
                                 </div>
                                 <div className="rounded-md border border-hairline bg-paper p-3.5">
-                                    <div className="text-xs font-medium text-ink-muted">
-                                        Auto-renew exposure
-                                    </div>
+                                    <div className="text-xs font-medium text-ink-muted">Auto-renew exposure</div>
                                     <div className="mt-1 font-display text-lg font-bold text-ink tabular-nums">
                                         {formatCurrency(
-                                            autoRenewals.reduce(
-                                                (a, r) => a + (r.annual_value?.numeric_value ?? 0),
-                                                0,
-                                            ),
+                                            autoRenewals.reduce((a, r) => a + (r.annual_value?.numeric_value ?? 0), 0),
                                         )}
                                     </div>
                                 </div>
                                 <div className="rounded-md border border-hairline bg-paper p-3.5">
-                                    <div className="text-xs font-medium text-ink-muted">
-                                        Open review items
-                                    </div>
+                                    <div className="text-xs font-medium text-ink-muted">Open review items</div>
                                     <div className="mt-1 font-display text-lg font-bold text-review tabular-nums">
                                         {summary.review_queue_count}
                                     </div>
@@ -230,18 +204,11 @@ export default function PlaybooksIndex({ rows, summary }: Props) {
                             </div>
                             <p className="text-xs leading-relaxed text-ink-muted">
                                 Based on deterministic rollups over{' '}
-                                <strong className="text-ink tabular-nums">
-                                    {summary.total_documents}
-                                </strong>{' '}
-                                indexed agreements,{' '}
-                                <strong className="text-ink tabular-nums">
-                                    {autoRenewals.length}
-                                </strong>{' '}
-                                contracts are set to auto-renew. Two items require immediate
-                                analyst attention before Q1 notices:{' '}
-                                <strong className="text-ink">Meridian Data Labs</strong>{' '}
-                                (conflicting Exhibit B pricing) and{' '}
-                                <strong className="text-ink">Helion AI Technologies</strong> (0.5x
+                                <strong className="text-ink tabular-nums">{summary.total_documents}</strong> indexed
+                                agreements, <strong className="text-ink tabular-nums">{autoRenewals.length}</strong>{' '}
+                                contracts are set to auto-renew. Two items require immediate analyst attention before Q1
+                                notices: <strong className="text-ink">Meridian Data Labs</strong> (conflicting Exhibit B
+                                pricing) and <strong className="text-ink">Helion AI Technologies</strong> (0.5x
                                 liability cap below 1x corporate policy).
                             </p>
                         </div>

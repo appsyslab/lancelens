@@ -15,16 +15,10 @@ const EXPORT_MAPPINGS = [
     { source: 'Slides', target: 'DOCX' },
 ];
 
-export function GDriveSyncCard({
-    connected,
-    folder,
-    tableVersion,
-    cursor,
-}: GDriveSyncCardProps) {
+export function GDriveSyncCard({ connected, folder, tableVersion, cursor }: GDriveSyncCardProps) {
     const [syncing, setSyncing] = useState(false);
 
-    const resolvedCursor =
-        cursor ?? (tableVersion !== undefined ? `drive-changes-v${tableVersion}` : 'drive-changes');
+    const resolvedCursor = cursor ?? (tableVersion !== undefined ? `drive-changes-v${tableVersion}` : 'drive-changes');
 
     const triggerSync = () => {
         if (!connected || syncing) return;
@@ -53,19 +47,14 @@ export function GDriveSyncCard({
                             : 'bg-paper-white text-ink-muted ring-1 ring-hairline'
                     }`}
                 >
-                    <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                            connected ? 'bg-verified' : 'bg-ink-subtle'
-                        }`}
-                    />
+                    <span className={`h-1.5 w-1.5 rounded-full ${connected ? 'bg-verified' : 'bg-ink-subtle'}`} />
                     {connected ? 'Connected' : 'Disconnected'}
                 </span>
             </div>
 
             <div className="p-5">
                 <p className="text-xs text-ink-muted">
-                    Incremental Changes API sync with SHA-256 deduplication and atomic delete
-                    tombstones.
+                    Incremental Changes API sync with SHA-256 deduplication and atomic delete tombstones.
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded border border-hairline bg-paper px-3 py-2 font-mono text-[11px] text-ink-muted">

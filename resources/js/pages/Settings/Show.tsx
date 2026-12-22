@@ -1,15 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import {
-    AlertCircle,
-    CheckCircle2,
-    Cloud,
-    Loader2,
-    Lock,
-    Save,
-    Server,
-    ShieldCheck,
-    Sparkles,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, Cloud, Loader2, Lock, Save, Server, ShieldCheck, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { StudioLayout } from '../../layouts/StudioLayout';
 import type { WorkspaceSettings } from '../../types/lancelens';
@@ -113,11 +103,7 @@ export default function SettingsShow({ settings }: Props) {
                     }`}
                 >
                     <div className="flex items-center gap-2.5 text-xs font-semibold">
-                        {isLocal ? (
-                            <ShieldCheck className="h-4 w-4 shrink-0" />
-                        ) : (
-                            <Lock className="h-4 w-4 shrink-0" />
-                        )}
+                        {isLocal ? <ShieldCheck className="h-4 w-4 shrink-0" /> : <Lock className="h-4 w-4 shrink-0" />}
                         <span>
                             {isLocal
                                 ? '100% Local Privacy Mode — documents never leave your machine.'
@@ -151,18 +137,14 @@ export default function SettingsShow({ settings }: Props) {
                             onClick={selectLocalPreset}
                             aria-pressed={isLocal}
                             className={`flex h-full flex-col justify-between gap-5 rounded-md bg-paper-white p-5 text-left transition ${
-                                isLocal
-                                    ? 'border-2 border-navy'
-                                    : 'border border-hairline hover:border-navy/50'
+                                isLocal ? 'border-2 border-navy' : 'border border-hairline hover:border-navy/50'
                             }`}
                         >
                             <div className="space-y-2.5">
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex items-center gap-2">
                                         <Server
-                                            className={`h-4 w-4 shrink-0 ${
-                                                isLocal ? 'text-navy' : 'text-ink-muted'
-                                            }`}
+                                            className={`h-4 w-4 shrink-0 ${isLocal ? 'text-navy' : 'text-ink-muted'}`}
                                         />
                                         <span className="font-display text-sm font-semibold text-ink">
                                             100% Local AI (Ollama + ONNX)
@@ -170,17 +152,15 @@ export default function SettingsShow({ settings }: Props) {
                                     </div>
                                     <span
                                         className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
-                                            isLocal
-                                                ? 'bg-navy text-white'
-                                                : 'bg-verified-tint text-verified'
+                                            isLocal ? 'bg-navy text-white' : 'bg-verified-tint text-verified'
                                         }`}
                                     >
                                         {isLocal ? 'Selected' : '$0.00 / doc'}
                                     </span>
                                 </div>
                                 <p className="text-xs leading-relaxed text-ink-muted">
-                                    Zero bytes leave your machine. Runs Level 1 deterministic
-                                    parser, local ONNX embeddings, and Ollama synthesis.
+                                    Zero bytes leave your machine. Runs Level 1 deterministic parser, local ONNX
+                                    embeddings, and Ollama synthesis.
                                 </p>
                             </div>
                             <div className="space-y-1.5 border-t border-hairline pt-3 text-xs">
@@ -204,18 +184,14 @@ export default function SettingsShow({ settings }: Props) {
                             onClick={selectByokPreset}
                             aria-pressed={!isLocal}
                             className={`flex h-full flex-col justify-between gap-5 rounded-md bg-paper-white p-5 text-left transition ${
-                                !isLocal
-                                    ? 'border-2 border-navy'
-                                    : 'border border-hairline hover:border-navy/50'
+                                !isLocal ? 'border-2 border-navy' : 'border border-hairline hover:border-navy/50'
                             }`}
                         >
                             <div className="space-y-2.5">
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex items-center gap-2">
                                         <Sparkles
-                                            className={`h-4 w-4 shrink-0 ${
-                                                !isLocal ? 'text-navy' : 'text-ink-muted'
-                                            }`}
+                                            className={`h-4 w-4 shrink-0 ${!isLocal ? 'text-navy' : 'text-ink-muted'}`}
                                         />
                                         <span className="font-display text-sm font-semibold text-ink">
                                             Landbase Landmark-1 + BYOK
@@ -232,9 +208,8 @@ export default function SettingsShow({ settings }: Props) {
                                     </span>
                                 </div>
                                 <p className="text-xs leading-relaxed text-ink-muted">
-                                    System One structured extraction with exact character spans and
-                                    confidence scores (~$0.042/M input tokens). Pair with Local ONNX
-                                    or BYOK synthesis.
+                                    System One structured extraction with exact character spans and confidence scores
+                                    (~$0.042/M input tokens). Pair with Local ONNX or BYOK synthesis.
                                 </p>
                             </div>
                             <div className="space-y-1.5 border-t border-hairline pt-3 text-xs">
@@ -285,12 +260,8 @@ export default function SettingsShow({ settings }: Props) {
                                 <option value="level1_deterministic">
                                     Level 1 — Built-in Deterministic Parser (Offline, Free)
                                 </option>
-                                <option value="level2_landmark_ready">
-                                    Level 1 + Preview Level 2 (Local Default)
-                                </option>
-                                <option value="level2_landmark">
-                                    Level 2 — Landbase Landmark-1 (System One BYOK)
-                                </option>
+                                <option value="level2_landmark_ready">Level 1 + Preview Level 2 (Local Default)</option>
+                                <option value="level2_landmark">Level 2 — Landbase Landmark-1 (System One BYOK)</option>
                             </select>
                         </label>
 
@@ -337,8 +308,8 @@ export default function SettingsShow({ settings }: Props) {
                                         <>
                                             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                                             <span>
-                                                Verified ({testResult.latency_ms}ms ·{' '}
-                                                {testResult.fields_found} fields found)
+                                                Verified ({testResult.latency_ms}ms · {testResult.fields_found} fields
+                                                found)
                                             </span>
                                         </>
                                     ) : (
@@ -346,9 +317,7 @@ export default function SettingsShow({ settings }: Props) {
                                             <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                                             <span>
                                                 {testResult.error ?? 'Key test failed'}
-                                                {testResult.latency_ms > 0
-                                                    ? ` (${testResult.latency_ms}ms)`
-                                                    : ''}
+                                                {testResult.latency_ms > 0 ? ` (${testResult.latency_ms}ms)` : ''}
                                             </span>
                                         </>
                                     )}
@@ -359,9 +328,7 @@ export default function SettingsShow({ settings }: Props) {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <label className="flex flex-col gap-1.5">
-                            <span className="text-xs font-semibold text-ink">
-                                Embeddings provider
-                            </span>
+                            <span className="text-xs font-semibold text-ink">Embeddings provider</span>
                             <select
                                 value={embeddingProvider}
                                 onChange={(e) => setEmbeddingProvider(e.target.value)}
@@ -374,9 +341,7 @@ export default function SettingsShow({ settings }: Props) {
                         </label>
 
                         <label className="flex flex-col gap-1.5">
-                            <span className="text-xs font-semibold text-ink">
-                                Analyst synthesis provider
-                            </span>
+                            <span className="text-xs font-semibold text-ink">Analyst synthesis provider</span>
                             <select
                                 value={synthesisProvider}
                                 onChange={(e) => setSynthesisProvider(e.target.value)}
@@ -392,15 +357,11 @@ export default function SettingsShow({ settings }: Props) {
 
                     <div className="border-t border-hairline pt-4">
                         <div className="flex items-center justify-between text-xs">
-                            <label
-                                htmlFor="confidence-threshold"
-                                className="font-semibold text-ink"
-                            >
+                            <label htmlFor="confidence-threshold" className="font-semibold text-ink">
                                 Review queue confidence threshold
                             </label>
                             <span className="rounded border border-hairline bg-stone px-2 py-0.5 font-mono text-xs font-semibold text-navy tabular-nums">
-                                ≥ {confidenceThreshold.toFixed(2)} (
-                                {Math.round(confidenceThreshold * 100)}%)
+                                ≥ {confidenceThreshold.toFixed(2)} ({Math.round(confidenceThreshold * 100)}%)
                             </span>
                         </div>
                         <input
@@ -414,8 +375,8 @@ export default function SettingsShow({ settings }: Props) {
                             className="mt-2.5 w-full accent-navy"
                         />
                         <p className="mt-1.5 text-[11px] text-ink-muted">
-                            Deterministic rule: extracted fields below this confidence score route
-                            automatically to the Analyst Review Queue.
+                            Deterministic rule: extracted fields below this confidence score route automatically to the
+                            Analyst Review Queue.
                         </p>
                     </div>
 
@@ -425,15 +386,11 @@ export default function SettingsShow({ settings }: Props) {
                             Google Drive OAuth Readiness
                         </div>
                         <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
-                            Currently running the deterministic Changes API delta simulator. Set
-                            these environment variables to graduate to live Google Drive OAuth sync:
+                            Currently running the deterministic Changes API delta simulator. Set these environment
+                            variables to graduate to live Google Drive OAuth sync:
                         </p>
                         <div className="mt-2 flex flex-wrap gap-1.5">
-                            {[
-                                'GOOGLE_CLIENT_ID',
-                                'GOOGLE_CLIENT_SECRET',
-                                'GOOGLE_REFRESH_TOKEN',
-                            ].map((envVar) => (
+                            {['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN'].map((envVar) => (
                                 <span
                                     key={envVar}
                                     className="rounded border border-hairline bg-stone px-2 py-0.5 font-mono text-[10px] font-medium text-ink"
@@ -447,8 +404,7 @@ export default function SettingsShow({ settings }: Props) {
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
                     <span className="text-xs text-ink-subtle">
-                        API keys are stored locally and never logged or sent to third-party
-                        telemetry.
+                        API keys are stored locally and never logged or sent to third-party telemetry.
                     </span>
                     <button
                         type="submit"

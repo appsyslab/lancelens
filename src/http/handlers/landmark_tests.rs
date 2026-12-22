@@ -5,8 +5,7 @@ use serde_json::{Value, json};
 
 use crate::services::landmark;
 
-const SMOKE_TEST_TEXT: &str =
-    "Vendor: Acme Test. Annual Fee: $10,000. Renewal Date: 2027-01-01.";
+const SMOKE_TEST_TEXT: &str = "Vendor: Acme Test. Annual Fee: $10,000. Renewal Date: 2027-01-01.";
 
 pub async fn store() -> Json<Value> {
     let configured = landmark::is_configured();

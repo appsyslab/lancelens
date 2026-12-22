@@ -1,14 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    Code2,
-    FileText,
-    HardDrive,
-    Sparkles,
-    Trash2,
-    Upload,
-    X,
-} from 'lucide-react';
+import { AlertTriangle, Code2, FileText, HardDrive, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { GDriveSyncCard } from '../../components/GDriveSyncCard';
 import { VectorIndexCard } from '../../components/VectorIndexCard';
@@ -37,12 +28,7 @@ function isOcrWarning(message: string | null | undefined): boolean {
     return Boolean(message && message.toLowerCase().includes('ocr'));
 }
 
-export default function SourcesIndex({
-    sources,
-    chunkCount,
-    settings,
-    estimatedLandmarkCost,
-}: Props) {
+export default function SourcesIndex({ sources, chunkCount, settings, estimatedLandmarkCost }: Props) {
     const [tab, setTab] = useState<'upload' | 'paste'>('upload');
     const [filename, setFilename] = useState('');
     const [content, setContent] = useState('');
@@ -204,8 +190,8 @@ export default function SourcesIndex({
                                     Drop a document here or click to browse
                                 </p>
                                 <p className="mt-1 text-[11px] text-ink-muted">
-                                    PDF, DOCX, Markdown, CSV, TXT, HTML, or JSON · Scanned PDFs are
-                                    flagged automatically
+                                    PDF, DOCX, Markdown, CSV, TXT, HTML, or JSON · Scanned PDFs are flagged
+                                    automatically
                                 </p>
                                 <input
                                     ref={fileInputRef}
@@ -232,9 +218,7 @@ export default function SourcesIndex({
                                                 {pendingFile.filename}
                                             </div>
                                             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-ink-muted tabular-nums">
-                                                <span className="font-mono">
-                                                    {formatBytes(pendingFile.size)}
-                                                </span>
+                                                <span className="font-mono">{formatBytes(pendingFile.size)}</span>
                                                 <span
                                                     className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono font-semibold ${
                                                         pendingFile.size < INLINE_MAX_BYTES
@@ -284,8 +268,8 @@ export default function SourcesIndex({
                     ) : (
                         <form onSubmit={ingestPaste} className="p-5">
                             <p className="text-xs text-ink-muted">
-                                Paste text or Markdown to run instant SHA-256 hashing, chunking, and
-                                deterministic span extraction in Rust.
+                                Paste text or Markdown to run instant SHA-256 hashing, chunking, and deterministic span
+                                extraction in Rust.
                             </p>
 
                             <div className="mt-4 space-y-3">
@@ -317,15 +301,9 @@ export default function SourcesIndex({
                 </div>
 
                 <div className="space-y-4 lg:col-span-5">
-                    <GDriveSyncCard
-                        connected={settings.gdrive_connected}
-                        folder={settings.gdrive_folder}
-                    />
+                    <GDriveSyncCard connected={settings.gdrive_connected} folder={settings.gdrive_folder} />
 
-                    <VectorIndexCard
-                        provider={settings.embedding_provider}
-                        chunkCount={chunkCount}
-                    />
+                    <VectorIndexCard provider={settings.embedding_provider} chunkCount={chunkCount} />
 
                     <div className="overflow-hidden rounded-md border border-hairline bg-paper-white">
                         <div className="flex items-center justify-between border-b border-hairline bg-stone px-5 py-3">
@@ -339,8 +317,7 @@ export default function SourcesIndex({
                         </div>
                         <div className="p-5">
                             <p className="text-xs text-ink-muted tabular-nums">
-                                Projected System One input-only cost across {sources.length} docs (
-                                {chunkCount} chunks):
+                                Projected System One input-only cost across {sources.length} docs ({chunkCount} chunks):
                             </p>
                             <div className="mt-2 font-display text-2xl font-bold text-ink tabular-nums">
                                 ${estimatedLandmarkCost.toFixed(6)}
@@ -355,11 +332,10 @@ export default function SourcesIndex({
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                     <div>
                         <span className="font-semibold">
-                            {ocrCount} {ocrCount === 1 ? 'document requires' : 'documents require'}{' '}
-                            OCR
+                            {ocrCount} {ocrCount === 1 ? 'document requires' : 'documents require'} OCR
                         </span>{' '}
-                        — Image-only or scanned PDFs were detected with low text density. Run OCR
-                        before Level 2 Landmark-1 extraction.
+                        — Image-only or scanned PDFs were detected with low text density. Run OCR before Level 2
+                        Landmark-1 extraction.
                     </div>
                 </div>
             )}
@@ -402,15 +378,11 @@ export default function SourcesIndex({
                                                 </div>
                                             )}
                                         </td>
-                                        <td className="px-4 py-3 text-ink-muted">
-                                            {s.source_type}
-                                        </td>
+                                        <td className="px-4 py-3 text-ink-muted">{s.source_type}</td>
                                         <td className="px-4 py-3">
                                             <span className="inline-flex items-center gap-1 rounded border border-hairline bg-stone px-2 py-0.5 font-mono text-[10px] text-ink-muted">
                                                 <HardDrive className="h-3 w-3" />
-                                                {s.storage_mode === 'inline'
-                                                    ? 'inline (<5MB)'
-                                                    : 'uri_ref'}
+                                                {s.storage_mode === 'inline' ? 'inline (<5MB)' : 'uri_ref'}
                                             </span>
                                         </td>
                                         <td className="px-4 py-3 font-mono text-[10px] text-ink-subtle tabular-nums">

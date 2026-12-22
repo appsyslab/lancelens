@@ -28,8 +28,7 @@ export function OriginBadge({ origin, confidence, reviewStatus }: OriginBadgePro
 
     if (origin === 'landmark1') {
         const pct = confidence !== undefined ? Math.round(confidence * 100) : null;
-        const needsReview =
-            reviewStatus === 'needs_review' || (confidence !== undefined && confidence < 0.85);
+        const needsReview = reviewStatus === 'needs_review' || (confidence !== undefined && confidence < 0.85);
         return (
             <span
                 className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
@@ -38,17 +37,9 @@ export function OriginBadge({ origin, confidence, reviewStatus }: OriginBadgePro
                         : 'border-verified/20 bg-verified-tint text-verified'
                 }`}
             >
-                {needsReview ? (
-                    <AlertCircle className="h-3 w-3 shrink-0" />
-                ) : (
-                    <Sparkles className="h-3 w-3 shrink-0" />
-                )}
+                {needsReview ? <AlertCircle className="h-3 w-3 shrink-0" /> : <Sparkles className="h-3 w-3 shrink-0" />}
                 <span>Landmark-1</span>
-                {pct !== null && (
-                    <span className="font-mono text-[11px] font-medium tabular-nums">
-                        {pct}%
-                    </span>
-                )}
+                {pct !== null && <span className="font-mono text-[11px] font-medium tabular-nums">{pct}%</span>}
             </span>
         );
     }

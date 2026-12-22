@@ -2,8 +2,8 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use uuid::Uuid;
 
-use crate::services::{landmark, store};
 use crate::services::landmark::{SchemaFieldSpec, SchemaTemplate};
+use crate::services::{landmark, store};
 
 #[laravel::input]
 #[validate(anyone)]
@@ -33,12 +33,8 @@ pub async fn index() -> Page {
     let mut db = store::load();
     db.settings.landbase_configured = landmark::is_configured();
     let templates = landmark::load_all_templates();
-    let default_template_id = templates
-        .first()
-        .map(|t| t.id.as_str())
-        .unwrap_or("saas_contract");
-    let preview =
-        landmark::preview_extraction(&db, default_template_id, landmark::DEFAULT_PREVIEW_DOCS);
+    let default_template_id = templates.first().map(|t| t.id.as_str()).unwrap_or("saas_contract");
+    let preview = landmark::preview_extraction(&db, default_template_id, landmark::DEFAULT_PREVIEW_DOCS);
 
     inertia::render(
         "Schema/Index",
@@ -55,12 +51,8 @@ pub async fn preview(Valid(input): Valid<PreviewInput>) -> laravel::Result<Page>
     let mut db = store::load();
     db.settings.landbase_configured = landmark::is_configured();
     let templates = landmark::load_all_templates();
-    let (preview, live_error) = landmark::preview_extraction_live(
-        &db,
-        input.template_id.trim(),
-        landmark::DEFAULT_PREVIEW_DOCS,
-    )
-    .await;
+    let (preview, live_error) =
+        landmark::preview_extraction_live(&db, input.template_id.trim(), landmark::DEFAULT_PREVIEW_DOCS).await;
 
     Ok(inertia::render(
         "Schema/Index",
@@ -75,8 +67,7 @@ pub async fn preview(Valid(input): Valid<PreviewInput>) -> laravel::Result<Page>
 
 pub async fn store_template(Valid(input): Valid<CreateTemplateInput>) -> laravel::Result<Page> {
     let db = store::load();
-    let parsed_fields: Vec<SchemaFieldSpec> =
-        serde_json::from_str(&input.fields_json).unwrap_or_default();
+    let parsed_fields: Vec<SchemaFieldSpec> = serde_json::from_str(&input.fields_json).unwrap_or_default();
 
     let slug = input
         .name

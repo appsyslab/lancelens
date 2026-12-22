@@ -44,16 +44,19 @@ pub fn routes(route: &mut Router) {
         }))
     });
 
-    route.get("/v1/collections/default/query", async |Query(params): Query<SearchQuery>| {
-        let db = store::load();
-        let query = params.q.unwrap_or_default();
-        let hits = store::search_chunks(&db, &query, 10);
-        Json(json!({
-            "collection": "saas_contracts",
-            "query": query,
-            "mode": "fts_bm25",
-            "table_version": db.table_version,
-            "hits": hits,
-        }))
-    });
+    route.get(
+        "/v1/collections/default/query",
+        async |Query(params): Query<SearchQuery>| {
+            let db = store::load();
+            let query = params.q.unwrap_or_default();
+            let hits = store::search_chunks(&db, &query, 10);
+            Json(json!({
+                "collection": "saas_contracts",
+                "query": query,
+                "mode": "fts_bm25",
+                "table_version": db.table_version,
+                "hits": hits,
+            }))
+        },
+    );
 }

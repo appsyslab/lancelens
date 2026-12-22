@@ -43,11 +43,7 @@ export function VectorIndexCard({ provider, chunkCount, cachedCount }: VectorInd
                             : 'border border-hairline bg-paper-white text-ink-muted'
                     }`}
                 >
-                    <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                            isLiveProvider ? 'bg-verified' : 'bg-ink-subtle'
-                        }`}
-                    />
+                    <span className={`h-1.5 w-1.5 rounded-full ${isLiveProvider ? 'bg-verified' : 'bg-ink-subtle'}`} />
                     {provider || 'lexical_hash_fallback'}
                 </span>
             </div>
@@ -55,8 +51,8 @@ export function VectorIndexCard({ provider, chunkCount, cachedCount }: VectorInd
             <div className="p-5">
                 <p className="text-xs text-ink-muted">
                     Backfill chunk embeddings into persistent cache for hybrid cosine similarity in{' '}
-                    <span className="font-mono text-ink">/ask</span>. Falls back cleanly to 64-dim
-                    trigram hashing when no live provider is reachable.
+                    <span className="font-mono text-ink">/ask</span>. Falls back cleanly to 64-dim trigram hashing when
+                    no live provider is reachable.
                 </p>
 
                 <div className="mt-3 grid grid-cols-2 gap-2.5 rounded border border-hairline bg-paper px-3 py-2 text-[11px]">
@@ -65,9 +61,7 @@ export function VectorIndexCard({ provider, chunkCount, cachedCount }: VectorInd
                             <Layers className="h-3.5 w-3.5 shrink-0 text-ink-subtle" />
                             Chunks
                         </span>
-                        <span className="font-mono font-semibold text-ink tabular-nums">
-                            {chunkCount}
-                        </span>
+                        <span className="font-mono font-semibold text-ink tabular-nums">{chunkCount}</span>
                     </div>
                     <div className="flex items-center justify-between gap-2 border-l border-hairline pl-2.5">
                         <span className="inline-flex items-center gap-1.5 text-ink-muted">

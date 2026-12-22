@@ -58,7 +58,7 @@ export default function ReviewIndex({ items, resolved, sources }: Props) {
     }, [sources]);
 
     const current = items[Math.min(activeIdx, Math.max(items.length - 1, 0))] ?? null;
-    const activeSource = current ? sourceMap.get(current.doc_id) ?? null : null;
+    const activeSource = current ? (sourceMap.get(current.doc_id) ?? null) : null;
 
     useEffect(() => {
         if (current) setOverrideVal(current.value_normalized);
@@ -107,12 +107,8 @@ export default function ReviewIndex({ items, resolved, sources }: Props) {
                     <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-verified-tint text-verified">
                         <CheckCircle2 className="h-5 w-5" />
                     </div>
-                    <h2 className="mt-3 font-display text-base font-semibold text-ink">
-                        Queue is clear
-                    </h2>
-                    <p className="mt-1 text-xs text-ink-muted">
-                        All extracted fields meet your confidence threshold.
-                    </p>
+                    <h2 className="mt-3 font-display text-base font-semibold text-ink">Queue is clear</h2>
+                    <p className="mt-1 text-xs text-ink-muted">All extracted fields meet your confidence threshold.</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -184,8 +180,7 @@ export default function ReviewIndex({ items, resolved, sources }: Props) {
                                             getStatusPill(current).className
                                         }`}
                                     >
-                                        {getStatusPill(current).label} ·{' '}
-                                        {current.confidence.toFixed(2)}
+                                        {getStatusPill(current).label} · {current.confidence.toFixed(2)}
                                     </span>
                                 </div>
                             </header>
@@ -200,9 +195,7 @@ export default function ReviewIndex({ items, resolved, sources }: Props) {
 
                                 <div>
                                     <div className="mb-1.5 flex items-center justify-between text-xs">
-                                        <span className="font-semibold text-ink-muted">
-                                            Exact source span
-                                        </span>
+                                        <span className="font-semibold text-ink-muted">Exact source span</span>
                                         <span className="font-mono text-[11px] text-ink-subtle">
                                             {activeSource.external_uri}
                                         </span>
@@ -210,10 +203,8 @@ export default function ReviewIndex({ items, resolved, sources }: Props) {
                                     <div className="rounded-md border border-hairline bg-paper p-5 text-sm leading-7 whitespace-pre-wrap text-ink">
                                         {activeSource.full_text.slice(0, current.char_start)}
                                         <mark className="rounded-[2px] border-b-2 border-review bg-review-tint px-1 py-0.5 font-semibold text-ink">
-                                            {activeSource.full_text.slice(
-                                                current.char_start,
-                                                current.char_end,
-                                            ) || current.value_raw}
+                                            {activeSource.full_text.slice(current.char_start, current.char_end) ||
+                                                current.value_raw}
                                         </mark>
                                         {activeSource.full_text.slice(current.char_end)}
                                     </div>
@@ -275,9 +266,7 @@ export default function ReviewIndex({ items, resolved, sources }: Props) {
 
             {resolved.length > 0 && (
                 <section className="mt-8">
-                    <h3 className="mb-2 text-xs font-semibold text-ink-muted">
-                        Audit history ({resolved.length})
-                    </h3>
+                    <h3 className="mb-2 text-xs font-semibold text-ink-muted">Audit history ({resolved.length})</h3>
                     <div className="overflow-hidden rounded-md border border-hairline bg-paper-white">
                         <div className="overflow-x-auto">
                             <table className="w-full border-collapse text-left text-xs">
@@ -308,12 +297,8 @@ export default function ReviewIndex({ items, resolved, sources }: Props) {
                                                 key={r.extraction_id}
                                                 className="transition-colors duration-100 hover:bg-stone/40"
                                             >
-                                                <td className="px-4 py-2.5 font-mono text-xs text-ink">
-                                                    {r.filename}
-                                                </td>
-                                                <td className="px-4 py-2.5 text-ink-muted">
-                                                    {r.field_label}
-                                                </td>
+                                                <td className="px-4 py-2.5 font-mono text-xs text-ink">{r.filename}</td>
+                                                <td className="px-4 py-2.5 text-ink-muted">{r.field_label}</td>
                                                 <td className="px-4 py-2.5 font-semibold text-ink tabular-nums">
                                                     {r.value_normalized}
                                                 </td>
