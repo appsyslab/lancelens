@@ -95,9 +95,7 @@ export function SpanInspector({ field, source, onClose }: SpanInspectorProps) {
                 <div className="flex-1 overflow-y-auto px-5 py-5">
                     <div className="rounded-md border border-hairline bg-stone p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-medium text-ink-muted">
-                                Extracted value
-                            </span>
+                            <span className="text-xs font-medium text-ink-muted">Extracted value</span>
                             <OriginBadge
                                 origin={field.origin}
                                 confidence={field.confidence}
@@ -150,18 +148,14 @@ export function SpanInspector({ field, source, onClose }: SpanInspectorProps) {
                             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-review" />
                             <div>
                                 <div className="font-semibold">Needs review</div>
-                                <p className="mt-0.5 leading-relaxed text-review/90">
-                                    {field.conflict_note}
-                                </p>
+                                <p className="mt-0.5 leading-relaxed text-review/90">{field.conflict_note}</p>
                             </div>
                         </div>
                     )}
 
                     <div className="mt-6">
                         <div className="mb-2 flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-ink">
-                                Exact source grounding
-                            </span>
+                            <span className="text-xs font-semibold text-ink">Exact source grounding</span>
                             <span className="truncate font-mono text-[11px] text-ink-subtle">
                                 {source.external_uri}
                             </span>
@@ -178,9 +172,7 @@ export function SpanInspector({ field, source, onClose }: SpanInspectorProps) {
 
                 <footer className="flex items-center justify-between border-t border-hairline bg-stone px-5 py-3.5">
                     <span className="text-xs text-ink-subtle">
-                        {field.reviewed_by
-                            ? `Verified by ${field.reviewed_by}`
-                            : 'Press Esc to close'}
+                        {field.reviewed_by ? `Verified by ${field.reviewed_by}` : 'Press Esc to close'}
                     </span>
                     <div className="flex items-center gap-2">
                         <button

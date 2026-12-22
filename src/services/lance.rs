@@ -15,8 +15,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::services::embeddings;
 use crate::support::lancelens::{
-    DocumentChunk, ExtractedField, ExtractionOrigin, LanceLensDatabase, ParseLevel, ReviewStatus,
-    SourceDocument, SourceStatus, StorageMode,
+    DocumentChunk, ExtractedField, ExtractionOrigin, LanceLensDatabase, ParseLevel, ReviewStatus, SourceDocument,
+    SourceStatus, StorageMode,
 };
 
 pub const LANCE_URI: &str = "storage/lancelens/lance";
@@ -95,10 +95,7 @@ pub async fn delete_document_atomic(doc_id: &str) -> lancedb::Result<()> {
     Ok(())
 }
 
-pub async fn search_chunks_native(
-    query_vec: &[f32],
-    limit: usize,
-) -> lancedb::Result<Vec<LanceSearchHit>> {
+pub async fn search_chunks_native(query_vec: &[f32], limit: usize) -> lancedb::Result<Vec<LanceSearchHit>> {
     if query_vec.is_empty() || limit == 0 {
         return Ok(Vec::new());
     }
@@ -229,11 +226,7 @@ fn disconnected_status(error: String) -> LanceStatus {
     }
 }
 
-async fn write_table(
-    conn: &Connection,
-    name: &str,
-    batch: RecordBatch,
-) -> lancedb::Result<LanceTableDetail> {
+async fn write_table(conn: &Connection, name: &str, batch: RecordBatch) -> lancedb::Result<LanceTableDetail> {
     let row_count = batch.num_rows();
     let table = conn
         .create_table(name, batch)
@@ -275,49 +268,28 @@ fn build_sources_batch(sources: &[SourceDocument]) -> lancedb::Result<RecordBatc
                 sources.iter().map(|s| s.doc_id.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                sources
-                    .iter()
-                    .map(|s| s.collection.as_str())
-                    .collect::<Vec<_>>(),
+                sources.iter().map(|s| s.collection.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                sources
-                    .iter()
-                    .map(|s| s.filename.as_str())
-                    .collect::<Vec<_>>(),
+                sources.iter().map(|s| s.filename.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                sources
-                    .iter()
-                    .map(|s| s.source_type.as_str())
-                    .collect::<Vec<_>>(),
+                sources.iter().map(|s| s.source_type.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                sources
-                    .iter()
-                    .map(|s| s.external_uri.as_str())
-                    .collect::<Vec<_>>(),
+                sources.iter().map(|s| s.external_uri.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                sources
-                    .iter()
-                    .map(|s| s.content_hash.as_str())
-                    .collect::<Vec<_>>(),
+                sources.iter().map(|s| s.content_hash.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                sources
-                    .iter()
-                    .map(|s| s.mime_type.as_str())
-                    .collect::<Vec<_>>(),
+                sources.iter().map(|s| s.mime_type.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(UInt64Array::from(
                 sources.iter().map(|s| s.file_size_bytes).collect::<Vec<_>>(),
             )),
             Arc::new(UInt64Array::from(
-                sources
-                    .iter()
-                    .map(|s| s.page_count as u64)
-                    .collect::<Vec<_>>(),
+                sources.iter().map(|s| s.page_count as u64).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
                 sources
@@ -332,28 +304,16 @@ fn build_sources_batch(sources: &[SourceDocument]) -> lancedb::Result<RecordBatc
                     .collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                sources
-                    .iter()
-                    .map(|s| source_status_str(&s.status))
-                    .collect::<Vec<_>>(),
+                sources.iter().map(|s| source_status_str(&s.status)).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                sources
-                    .iter()
-                    .map(|s| s.full_text.as_str())
-                    .collect::<Vec<_>>(),
+                sources.iter().map(|s| s.full_text.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                sources
-                    .iter()
-                    .map(|s| s.updated_at.as_str())
-                    .collect::<Vec<_>>(),
+                sources.iter().map(|s| s.updated_at.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                sources
-                    .iter()
-                    .map(|s| s.error_message.as_deref())
-                    .collect::<Vec<_>>(),
+                sources.iter().map(|s| s.error_message.as_deref()).collect::<Vec<_>>(),
             )),
         ],
     )
@@ -386,40 +346,22 @@ fn build_extractions_batch(extractions: &[ExtractedField]) -> lancedb::Result<Re
         schema,
         vec![
             Arc::new(StringArray::from(
-                extractions
-                    .iter()
-                    .map(|f| f.extraction_id.as_str())
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.extraction_id.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                extractions
-                    .iter()
-                    .map(|f| f.doc_id.as_str())
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.doc_id.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                extractions
-                    .iter()
-                    .map(|f| f.filename.as_str())
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.filename.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                extractions
-                    .iter()
-                    .map(|f| f.field_key.as_str())
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.field_key.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                extractions
-                    .iter()
-                    .map(|f| f.field_label.as_str())
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.field_label.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                extractions
-                    .iter()
-                    .map(|f| f.value_raw.as_str())
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.value_raw.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
                 extractions
@@ -428,34 +370,19 @@ fn build_extractions_batch(extractions: &[ExtractedField]) -> lancedb::Result<Re
                     .collect::<Vec<_>>(),
             )),
             Arc::new(Float64Array::from(
-                extractions
-                    .iter()
-                    .map(|f| f.numeric_value)
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.numeric_value).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                extractions
-                    .iter()
-                    .map(|f| f.data_type.as_str())
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.data_type.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(UInt64Array::from(
-                extractions
-                    .iter()
-                    .map(|f| f.page_number as u64)
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.page_number as u64).collect::<Vec<_>>(),
             )),
             Arc::new(UInt64Array::from(
-                extractions
-                    .iter()
-                    .map(|f| f.char_start as u64)
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.char_start as u64).collect::<Vec<_>>(),
             )),
             Arc::new(UInt64Array::from(
-                extractions
-                    .iter()
-                    .map(|f| f.char_end as u64)
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.char_end as u64).collect::<Vec<_>>(),
             )),
             Arc::new(Float32Array::from(
                 extractions.iter().map(|f| f.confidence).collect::<Vec<_>>(),
@@ -473,16 +400,10 @@ fn build_extractions_batch(extractions: &[ExtractedField]) -> lancedb::Result<Re
                     .collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                extractions
-                    .iter()
-                    .map(|f| f.reviewed_by.as_deref())
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.reviewed_by.as_deref()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
-                extractions
-                    .iter()
-                    .map(|f| f.reviewed_at.as_deref())
-                    .collect::<Vec<_>>(),
+                extractions.iter().map(|f| f.reviewed_at.as_deref()).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
                 extractions
@@ -517,9 +438,7 @@ fn build_chunks_batch(chunks: &[DocumentChunk]) -> lancedb::Result<RecordBatch> 
         offsets.push(flat_values.len() as i32);
     }
 
-    let embedding_dims = UInt64Array::from(
-        vectors.iter().map(|v| v.len() as u64).collect::<Vec<_>>(),
-    );
+    let embedding_dims = UInt64Array::from(vectors.iter().map(|v| v.len() as u64).collect::<Vec<_>>());
     let embedding_array = ListArray::new(
         item_field.clone(),
         OffsetBuffer::new(offsets.into()),
@@ -552,22 +471,13 @@ fn build_chunks_batch(chunks: &[DocumentChunk]) -> lancedb::Result<RecordBatch> 
                 chunks.iter().map(|c| c.filename.as_str()).collect::<Vec<_>>(),
             )),
             Arc::new(UInt64Array::from(
-                chunks
-                    .iter()
-                    .map(|c| c.page_number as u64)
-                    .collect::<Vec<_>>(),
+                chunks.iter().map(|c| c.page_number as u64).collect::<Vec<_>>(),
             )),
             Arc::new(UInt64Array::from(
-                chunks
-                    .iter()
-                    .map(|c| c.char_start as u64)
-                    .collect::<Vec<_>>(),
+                chunks.iter().map(|c| c.char_start as u64).collect::<Vec<_>>(),
             )),
             Arc::new(UInt64Array::from(
-                chunks
-                    .iter()
-                    .map(|c| c.char_end as u64)
-                    .collect::<Vec<_>>(),
+                chunks.iter().map(|c| c.char_end as u64).collect::<Vec<_>>(),
             )),
             Arc::new(StringArray::from(
                 chunks.iter().map(|c| c.text.as_str()).collect::<Vec<_>>(),

@@ -1,8 +1,8 @@
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    alerts, ask, collections, extractions, gdrive_syncs, onboarding, playbooks, reviews, settings,
-    sources, vector_indexes, versions,
+    alerts, ask, collections, extractions, gdrive_syncs, onboarding, playbooks, reviews, settings, sources,
+    vector_indexes, versions,
 };
 
 pub fn routes(route: &mut Router) {

@@ -6,8 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
 use crate::support::lancelens::{
-    ExtractedField, ExtractionOrigin, LanceLensDatabase, ParseLevel, ReviewStatus, SourceDocument,
-    SourceStatus,
+    ExtractedField, ExtractionOrigin, LanceLensDatabase, ParseLevel, ReviewStatus, SourceDocument, SourceStatus,
 };
 
 const CUSTOM_TEMPLATES_PATH: &str = "storage/lancelens/custom_templates.json";
@@ -53,12 +52,8 @@ pub fn save_api_key(key: &str) -> std::io::Result<()> {
     Ok(())
 }
 
-pub async fn extract_live(
-    text: &str,
-    template: &SchemaTemplate,
-) -> Result<Vec<PreviewFieldResult>, String> {
-    let api_key = resolve_api_key()
-        .ok_or_else(|| "LANDBASE_API_KEY is not configured".to_string())?;
+pub async fn extract_live(text: &str, template: &SchemaTemplate) -> Result<Vec<PreviewFieldResult>, String> {
+    let api_key = resolve_api_key().ok_or_else(|| "LANDBASE_API_KEY is not configured".to_string())?;
     let url = resolve_api_url();
 
     let mut schema = Map::new();
@@ -214,10 +209,7 @@ pub struct BatchRunResult {
     pub error: Option<String>,
 }
 
-pub async fn run_full_collection(
-    db: &mut LanceLensDatabase,
-    template_id: &str,
-) -> BatchRunResult {
+pub async fn run_full_collection(db: &mut LanceLensDatabase, template_id: &str) -> BatchRunResult {
     let template = find_template(template_id);
     let live_configured = is_configured();
     let threshold = db.settings.confidence_threshold;
@@ -269,10 +261,7 @@ pub async fn run_full_collection(
                 .position(|f| f.doc_id == doc.doc_id && f.field_key == field.field_key)
             {
                 let existing_status = &db.extractions[existing_pos].review_status;
-                if matches!(
-                    existing_status,
-                    ReviewStatus::Approved | ReviewStatus::Overridden
-                ) {
+                if matches!(existing_status, ReviewStatus::Approved | ReviewStatus::Overridden) {
                     fields_preserved_human += 1;
                     continue;
                 }
@@ -339,8 +328,7 @@ fn build_extracted_field(
         ReviewStatus::AutoApproved
     };
     let numeric_value = if field.data_type == "currency" || field.data_type == "number" {
-        parse_numeric_value(&field.value_normalized)
-            .or_else(|| parse_numeric_value(&field.value_raw))
+        parse_numeric_value(&field.value_normalized).or_else(|| parse_numeric_value(&field.value_raw))
     } else {
         None
     };
@@ -779,17 +767,9 @@ pub fn find_template(template_id: &str) -> SchemaTemplate {
         .unwrap_or_else(|| templates.into_iter().next().expect("starter templates non-empty"))
 }
 
-pub fn preview_extraction(
-    db: &LanceLensDatabase,
-    template_id: &str,
-    max_docs: usize,
-) -> LandmarkPreviewResponse {
+pub fn preview_extraction(db: &LanceLensDatabase, template_id: &str, max_docs: usize) -> LandmarkPreviewResponse {
     let template = find_template(template_id);
-    let limit = if max_docs == 0 {
-        DEFAULT_PREVIEW_DOCS
-    } else {
-        max_docs
-    };
+    let limit = if max_docs == 0 { DEFAULT_PREVIEW_DOCS } else { max_docs };
     let origin = if db.settings.landbase_configured {
         "landmark1"
     } else {
@@ -870,9 +850,7 @@ fn extract_preview_field(
         };
     }
 
-    if let Some((byte_start, byte_end, normalized, confidence)) =
-        match_field_in_text(&text, &spec.key)
-    {
+    if let Some((byte_start, byte_end, normalized, confidence)) = match_field_in_text(&text, &spec.key) {
         let raw = text[byte_start..byte_end].to_string();
         return PreviewFieldResult {
             field_key: spec.key.clone(),

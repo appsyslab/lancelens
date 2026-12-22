@@ -1,8 +1,7 @@
 use app::services::{alerts, ask, embeddings, file_extract, gdrive, landmark, parser};
 use app::support::lancelens::{
-    DEFAULT_CONFIDENCE_THRESHOLD, DocumentChunk, ExtractedField, ExtractionOrigin,
-    INLINE_MAX_BYTES, LanceLensDatabase, ParseLevel, ReviewStatus, SourceDocument, SourceStatus,
-    StorageMode, WorkspaceSettings,
+    DEFAULT_CONFIDENCE_THRESHOLD, DocumentChunk, ExtractedField, ExtractionOrigin, INLINE_MAX_BYTES, LanceLensDatabase,
+    ParseLevel, ReviewStatus, SourceDocument, SourceStatus, StorageMode, WorkspaceSettings,
 };
 
 fn make_doc(doc_id: &str, filename: &str, text: &str, size_bytes: u64) -> SourceDocument {
@@ -274,14 +273,8 @@ fn content_hash_is_deterministic_sha256_hex() {
 
 #[test]
 fn storage_mode_respects_inline_boundary() {
-    assert_eq!(
-        parser::storage_mode_for(INLINE_MAX_BYTES - 1),
-        StorageMode::Inline
-    );
-    assert_eq!(
-        parser::storage_mode_for(INLINE_MAX_BYTES),
-        StorageMode::UriRef
-    );
+    assert_eq!(parser::storage_mode_for(INLINE_MAX_BYTES - 1), StorageMode::Inline);
+    assert_eq!(parser::storage_mode_for(INLINE_MAX_BYTES), StorageMode::UriRef);
 }
 
 #[test]

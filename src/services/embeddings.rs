@@ -178,11 +178,7 @@ async fn embed_ollama(text: &str) -> Option<Vec<f32>> {
         "model": OLLAMA_MODEL,
         "prompt": text,
     });
-    let response = client::post(OLLAMA_URL)
-        .accept_json()
-        .json(payload)
-        .await
-        .ok()?;
+    let response = client::post(OLLAMA_URL).accept_json().json(payload).await.ok()?;
     if !response.successful() {
         return None;
     }
@@ -250,11 +246,7 @@ fn parse_float_vec(value: &Value) -> Option<Vec<f32>> {
 fn accumulate_hash(vector: &mut [f32], bytes: &[u8]) {
     let hash = fnv1a_64(bytes);
     let bucket = (hash as usize) % vector.len();
-    let sign = if (hash >> 32) & 1 == 0 {
-        1.0_f32
-    } else {
-        -1.0_f32
-    };
+    let sign = if (hash >> 32) & 1 == 0 { 1.0_f32 } else { -1.0_f32 };
     vector[bucket] += sign;
 }
 

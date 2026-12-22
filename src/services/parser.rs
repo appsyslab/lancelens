@@ -63,12 +63,7 @@ pub fn chunk_text(doc_id: &str, filename: &str, text: &str, max_chars: usize) ->
     chunks
 }
 
-pub fn extract_deterministic_fields(
-    doc_id: &str,
-    filename: &str,
-    text: &str,
-    timestamp: &str,
-) -> Vec<ExtractedField> {
+pub fn extract_deterministic_fields(doc_id: &str, filename: &str, text: &str, timestamp: &str) -> Vec<ExtractedField> {
     let mut fields = Vec::new();
 
     if let Some((start, end, raw)) = find_currency_span(text) {
@@ -80,9 +75,7 @@ pub fn extract_deterministic_fields(
             field_key: "annual_value".into(),
             field_label: "Annual Value".into(),
             value_raw: raw.clone(),
-            value_normalized: num
-                .map(|v| format!("${v:.0}"))
-                .unwrap_or_else(|| raw.clone()),
+            value_normalized: num.map(|v| format!("${v:.0}")).unwrap_or_else(|| raw.clone()),
             numeric_value: num,
             data_type: "currency".into(),
             page_number: 1,

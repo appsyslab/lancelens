@@ -27,13 +27,7 @@ interface Props {
     extractionCount: number;
 }
 
-export default function VersionsIndex({
-    lanceStatus,
-    tableVersion,
-    docCount,
-    chunkCount,
-    extractionCount,
-}: Props) {
+export default function VersionsIndex({ lanceStatus, tableVersion, docCount, chunkCount, extractionCount }: Props) {
     const [syncing, setSyncing] = useState(false);
 
     const handleSync = () => {
@@ -77,9 +71,7 @@ export default function VersionsIndex({
                             </span>
                             <Database className="h-4 w-4 text-ink-muted" />
                         </div>
-                        <p className="mt-2 font-mono text-sm font-semibold text-ink">
-                            {lanceStatus.engine}
-                        </p>
+                        <p className="mt-2 font-mono text-sm font-semibold text-ink">{lanceStatus.engine}</p>
                         <div className="mt-2">
                             {lanceStatus.connected ? (
                                 <span className="inline-flex items-center gap-1 rounded-full border border-verified/20 bg-verified-tint px-2 py-0.5 text-[11px] font-medium text-verified">
@@ -102,9 +94,7 @@ export default function VersionsIndex({
                             </span>
                             <History className="h-4 w-4 text-ink-muted" />
                         </div>
-                        <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
-                            v{tableVersion}
-                        </p>
+                        <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">v{tableVersion}</p>
                         <p className="mt-1 text-xs text-ink-muted">Workspace commit counter</p>
                     </div>
 
@@ -115,12 +105,8 @@ export default function VersionsIndex({
                             </span>
                             <Layers className="h-4 w-4 text-ink-muted" />
                         </div>
-                        <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
-                            {lanceStatus.table_count}
-                        </p>
-                        <p className="mt-1 text-xs text-ink-muted">
-                            sources · extractions · chunks
-                        </p>
+                        <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">{lanceStatus.table_count}</p>
+                        <p className="mt-1 text-xs text-ink-muted">sources · extractions · chunks</p>
                     </div>
 
                     <div className="rounded-lg border border-hairline bg-paper-white p-4">
@@ -143,9 +129,7 @@ export default function VersionsIndex({
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-stone px-4 py-3">
                         <div>
                             <h2 className="text-sm font-semibold text-ink">LanceDB Tables</h2>
-                            <p className="font-mono text-[11px] text-ink-muted">
-                                URI: {lanceStatus.uri}
-                            </p>
+                            <p className="font-mono text-[11px] text-ink-muted">URI: {lanceStatus.uri}</p>
                         </div>
                         <span className="rounded border border-hairline bg-paper px-2 py-0.5 font-mono text-[11px] tabular-nums text-ink-muted">
                             {details.length} persisted
@@ -160,12 +144,9 @@ export default function VersionsIndex({
 
                     {details.length === 0 ? (
                         <div className="px-6 py-10 text-center">
-                            <p className="text-sm font-medium text-ink">
-                                No LanceDB tables materialized yet
-                            </p>
+                            <p className="text-sm font-medium text-ink">No LanceDB tables materialized yet</p>
                             <p className="mt-1 text-xs text-ink-muted">
-                                Click Sync to LanceDB to write real Arrow tables for sources,
-                                extractions, and chunks.
+                                Click Sync to LanceDB to write real Arrow tables for sources, extractions, and chunks.
                             </p>
                         </div>
                     ) : (

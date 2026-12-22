@@ -49,11 +49,7 @@ pub fn run_incremental_sync(db: &mut LanceLensDatabase, timestamp: &str) -> Driv
     let mut added = 0_usize;
     let updated = 0_usize;
     let tombstoned = 0_usize;
-    let mut skipped_unchanged = db
-        .sources
-        .iter()
-        .filter(|doc| doc.source_type == "gdrive")
-        .count();
+    let mut skipped_unchanged = db.sources.iter().filter(|doc| doc.source_type == "gdrive").count();
 
     for remote in SIMULATED_DRIVE_DELTA {
         let hash = parser::content_hash(remote.content.as_bytes());
@@ -84,9 +80,7 @@ pub fn run_incremental_sync(db: &mut LanceLensDatabase, timestamp: &str) -> Driv
 
     let cursor = format!("drive-changes-v{}", db.table_version);
     let summary = if added == 0 && updated == 0 && tombstoned == 0 {
-        format!(
-            "No changes detected ({skipped_unchanged} unchanged Drive files at cursor {cursor})."
-        )
+        format!("No changes detected ({skipped_unchanged} unchanged Drive files at cursor {cursor}).")
     } else {
         format!(
             "Synced {added} added, {updated} updated, {tombstoned} tombstoned, {skipped_unchanged} unchanged at cursor {cursor}."
@@ -134,11 +128,7 @@ pub struct OAuthStatus {
 }
 
 pub fn oauth_status() -> OAuthStatus {
-    let has_env = |key: &str| {
-        std::env::var(key)
-            .ok()
-            .is_some_and(|v| !v.trim().is_empty())
-    };
+    let has_env = |key: &str| std::env::var(key).ok().is_some_and(|v| !v.trim().is_empty());
     let has_client_id = has_env("GOOGLE_CLIENT_ID");
     let has_client_secret = has_env("GOOGLE_CLIENT_SECRET");
     let has_refresh_token = has_env("GOOGLE_REFRESH_TOKEN");

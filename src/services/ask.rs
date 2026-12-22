@@ -144,12 +144,8 @@ pub fn answer_question(db: &LanceLensDatabase, query: &str, mode: &str) -> AskRe
     };
 
     match resolved_mode {
-        AskMode::Deterministic => {
-            run_deterministic(db, trimmed, &lower, requested_mode, routing_reason)
-        }
-        AskMode::Hybrid | AskMode::Auto => {
-            run_hybrid(db, trimmed, requested_mode, routing_reason)
-        }
+        AskMode::Deterministic => run_deterministic(db, trimmed, &lower, requested_mode, routing_reason),
+        AskMode::Hybrid | AskMode::Auto => run_hybrid(db, trimmed, requested_mode, routing_reason),
     }
 }
 
@@ -341,8 +337,7 @@ fn run_deterministic(
             routing_reason,
             answer,
             sql_equivalent: Some(
-                "SELECT AVG(numeric_value) FROM extractions.lance WHERE field_key = 'annual_value'"
-                    .into(),
+                "SELECT AVG(numeric_value) FROM extractions.lance WHERE field_key = 'annual_value'".into(),
             ),
             metric_value: Some(avg_str),
             row_evidence: evidence,
@@ -350,10 +345,7 @@ fn run_deterministic(
         };
     }
 
-    if (lower.contains("how many") || lower.contains("count"))
-        && !lower.contains("spend")
-        && !lower.contains("value")
-    {
+    if (lower.contains("how many") || lower.contains("count")) && !lower.contains("spend") && !lower.contains("value") {
         let evidence: Vec<AskRowEvidence> = rows
             .iter()
             .filter_map(|row| {
@@ -397,8 +389,7 @@ fn run_deterministic(
             routing_reason,
             answer,
             sql_equivalent: Some(
-                "SELECT COUNT(DISTINCT doc_id) FROM sources.lance WHERE collection = 'saas_contracts'"
-                    .into(),
+                "SELECT COUNT(DISTINCT doc_id) FROM sources.lance WHERE collection = 'saas_contracts'".into(),
             ),
             metric_value: Some(format!("{} documents", summary.total_documents)),
             row_evidence: evidence,
@@ -425,8 +416,7 @@ fn run_deterministic(
         routing_reason,
         answer,
         sql_equivalent: Some(
-            "SELECT SUM(numeric_value) FROM extractions.lance WHERE field_key = 'annual_value'"
-                .into(),
+            "SELECT SUM(numeric_value) FROM extractions.lance WHERE field_key = 'annual_value'".into(),
         ),
         metric_value: Some(total_str),
         row_evidence: evidence,
@@ -434,12 +424,7 @@ fn run_deterministic(
     }
 }
 
-fn run_hybrid(
-    db: &LanceLensDatabase,
-    query: &str,
-    requested_mode: AskMode,
-    routing_reason: String,
-) -> AskResponse {
+fn run_hybrid(db: &LanceLensDatabase, query: &str, requested_mode: AskMode, routing_reason: String) -> AskResponse {
     let hits = store::search_chunks(db, query, 6);
     let cache = embeddings::load_cache();
     let query_vec = embeddings::embed_deterministic(query);
@@ -528,8 +513,7 @@ fn run_hybrid(
         .into_iter()
         .enumerate()
         .map(|(i, (mut c, _))| {
-            let rrf_raw = (1.0 / (60.0 + bm25_ranks[i] as f32))
-                + (1.0 / (60.0 + vec_ranks[i] as f32));
+            let rrf_raw = (1.0 / (60.0 + bm25_ranks[i] as f32)) + (1.0 / (60.0 + vec_ranks[i] as f32));
             let normalized = (rrf_raw / max_rrf).clamp(0.0, 0.99);
             c.combined_rrf = (normalized * 100.0).round() / 100.0;
             c

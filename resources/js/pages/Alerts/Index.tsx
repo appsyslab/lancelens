@@ -54,9 +54,7 @@ const severityConfig: Record<
 };
 
 export default function AlertsIndex({ rules, totalMatches }: Props) {
-    const criticalTriggered = rules.filter(
-        (r) => r.severity === 'critical' && r.match_count > 0,
-    ).length;
+    const criticalTriggered = rules.filter((r) => r.severity === 'critical' && r.match_count > 0).length;
 
     const uniqueDocExposure = Array.from(
         new Map(rules.flatMap((r) => r.matches).map((m) => [m.doc_id, m.annual_value])).values(),
@@ -78,28 +76,20 @@ export default function AlertsIndex({ rules, totalMatches }: Props) {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-md border border-hairline bg-paper-white p-4">
                     <div className="text-xs font-medium text-ink-muted">Active rules</div>
-                    <div className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">
-                        {rules.length}
-                    </div>
+                    <div className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">{rules.length}</div>
                 </div>
                 <div className="rounded-md border border-hairline bg-paper-white p-4">
                     <div className="text-xs font-medium text-ink-muted">Total matches</div>
-                    <div className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">
-                        {totalMatches}
-                    </div>
+                    <div className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">{totalMatches}</div>
                 </div>
                 <div className="rounded-md border border-hairline bg-paper-white p-4">
-                    <div className="text-xs font-medium text-ink-muted">
-                        Critical rules triggered
-                    </div>
+                    <div className="text-xs font-medium text-ink-muted">Critical rules triggered</div>
                     <div className="mt-1 font-display text-2xl font-bold text-conflict tabular-nums">
                         {criticalTriggered}
                     </div>
                 </div>
                 <div className="rounded-md border border-hairline bg-paper-white p-4">
-                    <div className="text-xs font-medium text-ink-muted">
-                        Unique flagged exposure
-                    </div>
+                    <div className="text-xs font-medium text-ink-muted">Unique flagged exposure</div>
                     <div className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">
                         {formatCurrency(uniqueDocExposure)}
                     </div>
@@ -127,12 +117,9 @@ export default function AlertsIndex({ rules, totalMatches }: Props) {
                                             <SeverityIcon className="h-3 w-3" />
                                             {cfg.label}
                                         </span>
-                                        <h2 className="font-display text-sm font-semibold text-ink">
-                                            {rule.name}
-                                        </h2>
+                                        <h2 className="font-display text-sm font-semibold text-ink">{rule.name}</h2>
                                         <span className="rounded border border-hairline bg-paper-white px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-muted tabular-nums">
-                                            {rule.match_count}{' '}
-                                            {rule.match_count === 1 ? 'match' : 'matches'}
+                                            {rule.match_count} {rule.match_count === 1 ? 'match' : 'matches'}
                                         </span>
                                     </div>
                                     <p className="text-xs text-ink-muted">{rule.description}</p>
@@ -162,15 +149,9 @@ export default function AlertsIndex({ rules, totalMatches }: Props) {
                                     <table className="w-full border-collapse text-left text-xs">
                                         <thead className="border-b border-hairline bg-paper text-[11px] tracking-wide text-ink-muted uppercase">
                                             <tr>
-                                                <th className="px-5 py-2.5 font-semibold">
-                                                    Vendor / Document
-                                                </th>
-                                                <th className="px-5 py-2.5 font-semibold">
-                                                    Match detail
-                                                </th>
-                                                <th className="px-5 py-2.5 text-right font-semibold">
-                                                    Annual value
-                                                </th>
+                                                <th className="px-5 py-2.5 font-semibold">Vendor / Document</th>
+                                                <th className="px-5 py-2.5 font-semibold">Match detail</th>
+                                                <th className="px-5 py-2.5 text-right font-semibold">Annual value</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-hairline">
@@ -180,13 +161,10 @@ export default function AlertsIndex({ rules, totalMatches }: Props) {
                                                     className="transition hover:bg-stone/60"
                                                 >
                                                     <td className="px-5 py-3">
-                                                        <div className="font-semibold text-ink">
-                                                            {match.vendor}
-                                                        </div>
+                                                        <div className="font-semibold text-ink">{match.vendor}</div>
                                                         <Link
                                                             href={
-                                                                rule.id ===
-                                                                'open-conflicts-low-confidence'
+                                                                rule.id === 'open-conflicts-low-confidence'
                                                                     ? '/review'
                                                                     : '/'
                                                             }
@@ -195,9 +173,7 @@ export default function AlertsIndex({ rules, totalMatches }: Props) {
                                                             {match.filename}
                                                         </Link>
                                                     </td>
-                                                    <td className="px-5 py-3 text-ink-muted">
-                                                        {match.detail}
-                                                    </td>
+                                                    <td className="px-5 py-3 text-ink-muted">{match.detail}</td>
                                                     <td className="px-5 py-3 text-right font-mono font-semibold text-ink tabular-nums">
                                                         {formatCurrency(match.annual_value)}
                                                     </td>
