@@ -1,0 +1,62 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1233 >>
+stream
+BT /F2 16 Tf 72 740 Td (TAX INVOICE) Tj ET
+BT /F1 10 Tf 72 712 Td (Ref A25033   Date 14/10/2026   Payment due 29/10/2026) Tj ET
+BT /F1 10 Tf 72 692 Td (Supplier: Stonecrop Networks Inc.) Tj ET
+BT /F1 10 Tf 72 635 Td (Bill to: Westhaven Example Corp, 100 Example Street, Westhaven) Tj ET
+BT /F2 9 Tf 72 600 Td (Description) Tj ET
+BT /F2 9 Tf 300 600 Td (Qty) Tj ET
+BT /F2 9 Tf 370 600 Td (Unit price) Tj ET
+BT /F2 9 Tf 470 600 Td (Amount) Tj ET
+BT /F1 9 Tf 72 583 Td (Support hours) Tj ET
+BT /F1 9 Tf 300 583 Td (7) Tj ET
+BT /F1 9 Tf 370 583 Td (£467.64) Tj ET
+BT /F1 9 Tf 470 583 Td (£3,273.48) Tj ET
+BT /F1 9 Tf 72 566 Td (Monthly service) Tj ET
+BT /F1 9 Tf 300 566 Td (6) Tj ET
+BT /F1 9 Tf 370 566 Td (£534.81) Tj ET
+BT /F1 9 Tf 470 566 Td (£3,208.86) Tj ET
+BT /F1 9 Tf 72 549 Td (Delivery) Tj ET
+BT /F1 9 Tf 300 549 Td (8) Tj ET
+BT /F1 9 Tf 370 549 Td (£727.13) Tj ET
+BT /F1 9 Tf 470 549 Td (£5,817.04) Tj ET
+BT /F1 10 Tf 370 515 Td (Subtotal) Tj ET
+BT /F1 10 Tf 470 515 Td (£12,299.38) Tj ET
+BT /F1 10 Tf 370 498 Td (Tax \(8%\)) Tj ET
+BT /F1 10 Tf 470 498 Td (£983.95) Tj ET
+BT /F2 10 Tf 370 481 Td (Balance to pay) Tj ET
+BT /F2 10 Tf 470 481 Td (£13,283.33) Tj ET
+BT /F1 7 Tf 72 30 Td (MADE-UP TEST DOCUMENT - page 1 of 1) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000001599 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1735
+%%EOF

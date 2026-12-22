@@ -1,0 +1,2287 @@
+[
+    {
+        "file": "certificates/certificate_01.pdf",
+        "type": "certificate",
+        "layout": 1,
+        "use": "teach",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Alder Fen Joinery Ltd",
+                "value": "Alder Fen Joinery Ltd",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Harbor Mutual Example",
+                "value": "Harbor Mutual Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-54881",
+                "value": "GL-54881",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "10/07/2027",
+                "value": "2027-10-07",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$500,000",
+                "value": 500000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_02.pdf",
+        "type": "certificate",
+        "layout": 2,
+        "use": "teach",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Bracken & Lowe Catering LLC",
+                "value": "Bracken & Lowe Catering LLC",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Harbor Mutual Example",
+                "value": "Harbor Mutual Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-11361",
+                "value": "GL-11361",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "February 12, 2027",
+                "value": "2027-02-12",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$500,000",
+                "value": 500000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_03.pdf",
+        "type": "certificate",
+        "layout": 3,
+        "use": "teach",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Copperline Electrical Ltd",
+                "value": "Copperline Electrical Ltd",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Tidewater Assurance Example",
+                "value": "Tidewater Assurance Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-27077",
+                "value": "GL-27077",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "10/05/2027",
+                "value": "2027-10-05",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$500,000",
+                "value": 500000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_04.pdf",
+        "type": "certificate",
+        "layout": 4,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Dunmere Freight Inc.",
+                "value": "Dunmere Freight Inc.",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Pinecrest Casualty Example",
+                "value": "Pinecrest Casualty Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-21274",
+                "value": "GL-21274",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "07/14/2027",
+                "value": "2027-07-14",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$500,000",
+                "value": 500000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_05.pdf",
+        "type": "certificate",
+        "layout": 1,
+        "use": "teach",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Eastmoor Scaffolding Inc.",
+                "value": "Eastmoor Scaffolding Inc.",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Tidewater Assurance Example",
+                "value": "Tidewater Assurance Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-99540",
+                "value": "GL-99540",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "06/26/2027",
+                "value": "2027-06-26",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$500,000",
+                "value": 500000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_06.pdf",
+        "type": "certificate",
+        "layout": 2,
+        "use": "teach",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Fallowgate Security Inc.",
+                "value": "Fallowgate Security Inc.",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Summit Lake Indemnity Example",
+                "value": "Summit Lake Indemnity Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-63017",
+                "value": "GL-63017",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "February 2, 2027",
+                "value": "2027-02-02",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$2,000,000",
+                "value": 2000000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_07.pdf",
+        "type": "certificate",
+        "layout": 3,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Greywick Cleaning Ltd",
+                "value": "Greywick Cleaning Ltd",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Summit Lake Indemnity Example",
+                "value": "Summit Lake Indemnity Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-50171",
+                "value": "GL-50171",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "02/19/2027",
+                "value": "2027-02-19",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$1,000,000",
+                "value": 1000000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_08.pdf",
+        "type": "certificate",
+        "layout": 4,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Hartsel Mechanical LLC",
+                "value": "Hartsel Mechanical LLC",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Summit Lake Indemnity Example",
+                "value": "Summit Lake Indemnity Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-74620",
+                "value": "GL-74620",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "07/02/2027",
+                "value": "2027-07-02",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$500,000",
+                "value": 500000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_09.pdf",
+        "type": "certificate",
+        "layout": 1,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Ivybridge Signs Inc.",
+                "value": "Ivybridge Signs Inc.",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Summit Lake Indemnity Example",
+                "value": "Summit Lake Indemnity Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-11226",
+                "value": "GL-11226",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "01/03/2027",
+                "value": "2027-01-03",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$500,000",
+                "value": 500000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_10.pdf",
+        "type": "certificate",
+        "layout": 2,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Juniper Vale Landscapes Inc.",
+                "value": "Juniper Vale Landscapes Inc.",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Pinecrest Casualty Example",
+                "value": "Pinecrest Casualty Example",
+                "page": 1
+            },
+            "policy_number": null,
+            "expiry_date": {
+                "raw": "November 3, 2027",
+                "value": "2027-11-03",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$2,000,000",
+                "value": 2000000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_11.pdf",
+        "type": "certificate",
+        "layout": 3,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Kestrel Row Roofing LLC",
+                "value": "Kestrel Row Roofing LLC",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Harbor Mutual Example",
+                "value": "Harbor Mutual Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-61082",
+                "value": "GL-61082",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "07/17/2027",
+                "value": "2027-07-17",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$1,000,000",
+                "value": 1000000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_12.pdf",
+        "type": "certificate",
+        "layout": 4,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Larkfield Data Systems Co.",
+                "value": "Larkfield Data Systems Co.",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Summit Lake Indemnity Example",
+                "value": "Summit Lake Indemnity Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-86721",
+                "value": "GL-86721",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "01/05/2027",
+                "value": "2027-01-05",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$2,000,000",
+                "value": 2000000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_13.pdf",
+        "type": "certificate",
+        "layout": 1,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Millrace Software LLC",
+                "value": "Millrace Software LLC",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Tidewater Assurance Example",
+                "value": "Tidewater Assurance Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-97991",
+                "value": "GL-97991",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "06/07/2027",
+                "value": "2027-06-07",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$500,000",
+                "value": 500000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_14.pdf",
+        "type": "certificate",
+        "layout": 2,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Northquay Analytics Ltd",
+                "value": "Northquay Analytics Ltd",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Summit Lake Indemnity Example",
+                "value": "Summit Lake Indemnity Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-66527",
+                "value": "GL-66527",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "July 19, 2027",
+                "value": "2027-07-19",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$500,000",
+                "value": 500000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_15.pdf",
+        "type": "certificate",
+        "layout": 3,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Oakhurst Print Works Ltd",
+                "value": "Oakhurst Print Works Ltd",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Summit Lake Indemnity Example",
+                "value": "Summit Lake Indemnity Example",
+                "page": 1
+            },
+            "policy_number": null,
+            "expiry_date": {
+                "raw": "06/11/2027",
+                "value": "2027-06-11",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$2,000,000",
+                "value": 2000000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_16.pdf",
+        "type": "certificate",
+        "layout": 4,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Pellwood Logistics Ltd",
+                "value": "Pellwood Logistics Ltd",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Harbor Mutual Example",
+                "value": "Harbor Mutual Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-86997",
+                "value": "GL-86997",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "03/31/2027",
+                "value": "2027-03-31",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$500,000",
+                "value": 500000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_17.pdf",
+        "type": "certificate",
+        "layout": 1,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Quillon Archive Services Ltd",
+                "value": "Quillon Archive Services Ltd",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Pinecrest Casualty Example",
+                "value": "Pinecrest Casualty Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-13847",
+                "value": "GL-13847",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "07/01/2027",
+                "value": "2027-07-01",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$2,000,000",
+                "value": 2000000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_18.pdf",
+        "type": "certificate",
+        "layout": 2,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Ravensmoor Staffing Co.",
+                "value": "Ravensmoor Staffing Co.",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Summit Lake Indemnity Example",
+                "value": "Summit Lake Indemnity Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-20329",
+                "value": "GL-20329",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "April 12, 2027",
+                "value": "2027-04-12",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$2,000,000",
+                "value": 2000000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_19.pdf",
+        "type": "certificate",
+        "layout": 3,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Stonecrop Networks LLC",
+                "value": "Stonecrop Networks LLC",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Summit Lake Indemnity Example",
+                "value": "Summit Lake Indemnity Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-50920",
+                "value": "GL-50920",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "04/11/2027",
+                "value": "2027-04-11",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$1,000,000",
+                "value": 1000000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "certificates/certificate_20.pdf",
+        "type": "certificate",
+        "layout": 4,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "insured": {
+                "raw": "Thornbury Lift Co Inc.",
+                "value": "Thornbury Lift Co Inc.",
+                "page": 1
+            },
+            "insurer": {
+                "raw": "Tidewater Assurance Example",
+                "value": "Tidewater Assurance Example",
+                "page": 1
+            },
+            "policy_number": {
+                "raw": "GL-81710",
+                "value": "GL-81710",
+                "page": 1
+            },
+            "expiry_date": {
+                "raw": "05/17/2027",
+                "value": "2027-05-17",
+                "page": 1
+            },
+            "each_occurrence": {
+                "raw": "$2,000,000",
+                "value": 2000000,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_01.pdf",
+        "type": "invoice",
+        "layout": 1,
+        "use": "teach",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Alder Fen Joinery Inc.",
+                "value": "Alder Fen Joinery Inc.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "A76262",
+                "value": "A76262",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "03/01/2026",
+                "value": "2026-03-01",
+                "page": 1,
+                "ambiguous_date": true
+            },
+            "due_date": {
+                "raw": "03/16/2026",
+                "value": "2026-03-16",
+                "page": 1
+            },
+            "total": {
+                "raw": "$923.02",
+                "value": 923.02,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_02.pdf",
+        "type": "invoice",
+        "layout": 2,
+        "use": "teach",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Bracken & Lowe Catering Co.",
+                "value": "Bracken & Lowe Catering Co.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "A48483",
+                "value": "A48483",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "August 17, 2026",
+                "value": "2026-08-17",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "October 1, 2026",
+                "value": "2026-10-01",
+                "page": 1
+            },
+            "total": {
+                "raw": "$9,073.74",
+                "value": 9073.74,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_03.pdf",
+        "type": "invoice",
+        "layout": 3,
+        "use": "teach",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Copperline Electrical Inc.",
+                "value": "Copperline Electrical Inc.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "2026/96630",
+                "value": "2026/96630",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "26/10/2026",
+                "value": "2026-10-26",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "10/12/2026",
+                "value": "2026-12-10",
+                "page": 1,
+                "ambiguous_date": true
+            },
+            "total": {
+                "raw": "£6,412.17",
+                "value": 6412.17,
+                "page": 1,
+                "currency": "GBP"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_04.pdf",
+        "type": "invoice",
+        "layout": 4,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Dunmere Freight Ltd",
+                "value": "Dunmere Freight Ltd",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "INV-15375",
+                "value": "INV-15375",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "2026-09-27",
+                "value": "2026-09-27",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "2026-10-12",
+                "value": "2026-10-12",
+                "page": 1
+            },
+            "total": {
+                "raw": "€3,207.28",
+                "value": 3207.28,
+                "page": 1,
+                "currency": "EUR"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_05.pdf",
+        "type": "invoice",
+        "layout": 1,
+        "use": "teach",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Eastmoor Scaffolding Ltd",
+                "value": "Eastmoor Scaffolding Ltd",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "INV-19412",
+                "value": "INV-19412",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "06/11/2026",
+                "value": "2026-06-11",
+                "page": 1,
+                "ambiguous_date": true
+            },
+            "due_date": {
+                "raw": "07/11/2026",
+                "value": "2026-07-11",
+                "page": 1,
+                "ambiguous_date": true
+            },
+            "total": {
+                "raw": "$7,522.75",
+                "value": 7522.75,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_06.pdf",
+        "type": "invoice",
+        "layout": 2,
+        "use": "teach",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Fallowgate Security Co.",
+                "value": "Fallowgate Security Co.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "2026/43488",
+                "value": "2026/43488",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "August 15, 2026",
+                "value": "2026-08-15",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "September 14, 2026",
+                "value": "2026-09-14",
+                "page": 1
+            },
+            "total": {
+                "raw": "$10,858.82",
+                "value": 10858.82,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_07.pdf",
+        "type": "invoice",
+        "layout": 3,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Greywick Cleaning Co.",
+                "value": "Greywick Cleaning Co.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "2026/71469",
+                "value": "2026/71469",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "19/04/2026",
+                "value": "2026-04-19",
+                "page": 1
+            },
+            "due_date": null,
+            "total": {
+                "raw": "£8,183.55",
+                "value": 8183.55,
+                "page": 1,
+                "currency": "GBP"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_08.pdf",
+        "type": "invoice",
+        "layout": 4,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Hartsel Mechanical LLC",
+                "value": "Hartsel Mechanical LLC",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "INV-17114",
+                "value": "INV-17114",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "2026-09-22",
+                "value": "2026-09-22",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "2026-10-07",
+                "value": "2026-10-07",
+                "page": 1
+            },
+            "total": {
+                "raw": "€12,627.61",
+                "value": 12627.61,
+                "page": 1,
+                "currency": "EUR"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_09.pdf",
+        "type": "invoice",
+        "layout": 1,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Ivybridge Signs Ltd",
+                "value": "Ivybridge Signs Ltd",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "INV-82495",
+                "value": "INV-82495",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "07/11/2026",
+                "value": "2026-07-11",
+                "page": 1,
+                "ambiguous_date": true
+            },
+            "due_date": {
+                "raw": "07/26/2026",
+                "value": "2026-07-26",
+                "page": 1
+            },
+            "total": {
+                "raw": "$2,685.68",
+                "value": 2685.68,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_10.pdf",
+        "type": "invoice",
+        "layout": 2,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Juniper Vale Landscapes Inc.",
+                "value": "Juniper Vale Landscapes Inc.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "2026/30321",
+                "value": "2026/30321",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "September 25, 2026",
+                "value": "2026-09-25",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "October 25, 2026",
+                "value": "2026-10-25",
+                "page": 1
+            },
+            "total": {
+                "raw": "$7,140.93",
+                "value": 7140.93,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_11.pdf",
+        "type": "invoice",
+        "layout": 3,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Kestrel Row Roofing Inc.",
+                "value": "Kestrel Row Roofing Inc.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "A37855",
+                "value": "A37855",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "25/03/2026",
+                "value": "2026-03-25",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "09/05/2026",
+                "value": "2026-05-09",
+                "page": 1,
+                "ambiguous_date": true
+            },
+            "total": {
+                "raw": "£3,958.05",
+                "value": 3958.05,
+                "page": 1,
+                "currency": "GBP"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_12.pdf",
+        "type": "invoice",
+        "layout": 4,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Larkfield Data Systems Inc.",
+                "value": "Larkfield Data Systems Inc.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "A29126",
+                "value": "A29126",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "2026-07-12",
+                "value": "2026-07-12",
+                "page": 1
+            },
+            "due_date": null,
+            "total": {
+                "raw": "€3,836.52",
+                "value": 3836.52,
+                "page": 1,
+                "currency": "EUR"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_13.pdf",
+        "type": "invoice",
+        "layout": 1,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Millrace Software Co.",
+                "value": "Millrace Software Co.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "2026/92926",
+                "value": "2026/92926",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "05/27/2026",
+                "value": "2026-05-27",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "06/26/2026",
+                "value": "2026-06-26",
+                "page": 1
+            },
+            "total": {
+                "raw": "$8,005.85",
+                "value": 8005.85,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_14.pdf",
+        "type": "invoice",
+        "layout": 2,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Northquay Analytics Inc.",
+                "value": "Northquay Analytics Inc.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "2026/5916",
+                "value": "2026/5916",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "March 21, 2026",
+                "value": "2026-03-21",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "May 5, 2026",
+                "value": "2026-05-05",
+                "page": 1
+            },
+            "total": {
+                "raw": "$10,298.89",
+                "value": 10298.89,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_15.pdf",
+        "type": "invoice",
+        "layout": 3,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Oakhurst Print Works Co.",
+                "value": "Oakhurst Print Works Co.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "INV-81706",
+                "value": "INV-81706",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "23/06/2026",
+                "value": "2026-06-23",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "07/08/2026",
+                "value": "2026-08-07",
+                "page": 1,
+                "ambiguous_date": true
+            },
+            "total": {
+                "raw": "£2,390.03",
+                "value": 2390.03,
+                "page": 1,
+                "currency": "GBP"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_16.pdf",
+        "type": "invoice",
+        "layout": 4,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Pellwood Logistics LLC",
+                "value": "Pellwood Logistics LLC",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "INV-31965",
+                "value": "INV-31965",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "2026-03-20",
+                "value": "2026-03-20",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "2026-04-19",
+                "value": "2026-04-19",
+                "page": 1
+            },
+            "total": {
+                "raw": "€7,963.67",
+                "value": 7963.67,
+                "page": 1,
+                "currency": "EUR"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_17.pdf",
+        "type": "invoice",
+        "layout": 1,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Quillon Archive Services Inc.",
+                "value": "Quillon Archive Services Inc.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "2026/33651",
+                "value": "2026/33651",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "06/03/2026",
+                "value": "2026-06-03",
+                "page": 1,
+                "ambiguous_date": true
+            },
+            "due_date": {
+                "raw": "07/03/2026",
+                "value": "2026-07-03",
+                "page": 1,
+                "ambiguous_date": true
+            },
+            "total": {
+                "raw": "$12,582.52",
+                "value": 12582.52,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_18.pdf",
+        "type": "invoice",
+        "layout": 2,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Ravensmoor Staffing LLC",
+                "value": "Ravensmoor Staffing LLC",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "2026/6402",
+                "value": "2026/6402",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "June 17, 2026",
+                "value": "2026-06-17",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "July 2, 2026",
+                "value": "2026-07-02",
+                "page": 1
+            },
+            "total": {
+                "raw": "$9,998.01",
+                "value": 9998.01,
+                "page": 1,
+                "currency": "USD"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_19.pdf",
+        "type": "invoice",
+        "layout": 3,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Stonecrop Networks Inc.",
+                "value": "Stonecrop Networks Inc.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "A25033",
+                "value": "A25033",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "14/10/2026",
+                "value": "2026-10-14",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "29/10/2026",
+                "value": "2026-10-29",
+                "page": 1
+            },
+            "total": {
+                "raw": "£13,283.33",
+                "value": 13283.33,
+                "page": 1,
+                "currency": "GBP"
+            }
+        }
+    },
+    {
+        "file": "invoices/invoice_20.pdf",
+        "type": "invoice",
+        "layout": 4,
+        "use": "test",
+        "pages": 1,
+        "fields": {
+            "vendor": {
+                "raw": "Thornbury Lift Co Inc.",
+                "value": "Thornbury Lift Co Inc.",
+                "page": 1
+            },
+            "invoice_number": {
+                "raw": "A1853",
+                "value": "A1853",
+                "page": 1
+            },
+            "invoice_date": {
+                "raw": "2026-02-08",
+                "value": "2026-02-08",
+                "page": 1
+            },
+            "due_date": {
+                "raw": "2026-03-25",
+                "value": "2026-03-25",
+                "page": 1
+            },
+            "total": {
+                "raw": "€4,882.06",
+                "value": 4882.06,
+                "page": 1,
+                "currency": "EUR"
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_01.pdf",
+        "type": "contract",
+        "layout": 1,
+        "use": "teach",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Alder Fen Joinery Inc.",
+                "value": "Alder Fen Joinery Inc.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "July 23, 2026",
+                "value": "2026-07-23",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "July 22, 2027",
+                "value": "2027-07-22",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$140,500",
+                "value": 140500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": true,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "30 days",
+                "value": 30,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "one times",
+                "value": "1x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_02.pdf",
+        "type": "contract",
+        "layout": 2,
+        "use": "teach",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Bracken & Lowe Catering Co.",
+                "value": "Bracken & Lowe Catering Co.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "January 23, 2026",
+                "value": "2026-01-23",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "January 22, 2028",
+                "value": "2028-01-22",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$86,500",
+                "value": 86500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": false,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "90 days",
+                "value": 90,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "one times",
+                "value": "1x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_03.pdf",
+        "type": "contract",
+        "layout": 3,
+        "use": "teach",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Copperline Electrical Co.",
+                "value": "Copperline Electrical Co.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "January 8, 2026",
+                "value": "2026-01-08",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "January 7, 2028",
+                "value": "2028-01-07",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$86,500",
+                "value": 86500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": true,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "90 days",
+                "value": 90,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "one times",
+                "value": "1x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_04.pdf",
+        "type": "contract",
+        "layout": 4,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Dunmere Freight Inc.",
+                "value": "Dunmere Freight Inc.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "January 4, 2026",
+                "value": "2026-01-04",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "January 3, 2028",
+                "value": "2028-01-03",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$145,000",
+                "value": 145000,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": false,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "30 days",
+                "value": 30,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "two times",
+                "value": "2x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_05.pdf",
+        "type": "contract",
+        "layout": 1,
+        "use": "teach",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Eastmoor Scaffolding Inc.",
+                "value": "Eastmoor Scaffolding Inc.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "April 20, 2026",
+                "value": "2026-04-20",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "April 19, 2028",
+                "value": "2028-04-19",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$96,500",
+                "value": 96500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": true,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "60 days",
+                "value": 60,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "three times",
+                "value": "3x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_06.pdf",
+        "type": "contract",
+        "layout": 2,
+        "use": "teach",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Fallowgate Security Ltd",
+                "value": "Fallowgate Security Ltd",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "August 16, 2026",
+                "value": "2026-08-16",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "August 15, 2029",
+                "value": "2029-08-15",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$64,000",
+                "value": 64000,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": false,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "90 days",
+                "value": 90,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "three times",
+                "value": "3x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_07.pdf",
+        "type": "contract",
+        "layout": 3,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Greywick Cleaning Inc.",
+                "value": "Greywick Cleaning Inc.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "July 29, 2026",
+                "value": "2026-07-29",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "July 28, 2029",
+                "value": "2029-07-28",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$78,500",
+                "value": 78500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": true,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "60 days",
+                "value": 60,
+                "page": 1
+            },
+            "liability_cap": null
+        }
+    },
+    {
+        "file": "contracts/contract_08.pdf",
+        "type": "contract",
+        "layout": 4,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Hartsel Mechanical Co.",
+                "value": "Hartsel Mechanical Co.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "March 31, 2026",
+                "value": "2026-03-31",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "March 30, 2028",
+                "value": "2028-03-30",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$60,000",
+                "value": 60000,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": false,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "90 days",
+                "value": 90,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "three times",
+                "value": "3x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_09.pdf",
+        "type": "contract",
+        "layout": 1,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Ivybridge Signs Inc.",
+                "value": "Ivybridge Signs Inc.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "January 22, 2026",
+                "value": "2026-01-22",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "January 21, 2029",
+                "value": "2029-01-21",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$184,500",
+                "value": 184500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": true,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "90 days",
+                "value": 90,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "two times",
+                "value": "2x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_10.pdf",
+        "type": "contract",
+        "layout": 2,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Juniper Vale Landscapes Inc.",
+                "value": "Juniper Vale Landscapes Inc.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "January 30, 2026",
+                "value": "2026-01-30",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "January 29, 2029",
+                "value": "2029-01-29",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$61,000",
+                "value": 61000,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": true,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "60 days",
+                "value": 60,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "two times",
+                "value": "2x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_11.pdf",
+        "type": "contract",
+        "layout": 3,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Kestrel Row Roofing Inc.",
+                "value": "Kestrel Row Roofing Inc.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "June 26, 2026",
+                "value": "2026-06-26",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "June 25, 2029",
+                "value": "2029-06-25",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$174,000",
+                "value": 174000,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": true,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "90 days",
+                "value": 90,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "one times",
+                "value": "1x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_12.pdf",
+        "type": "contract",
+        "layout": 4,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Larkfield Data Systems Co.",
+                "value": "Larkfield Data Systems Co.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "August 30, 2026",
+                "value": "2026-08-30",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "August 29, 2028",
+                "value": "2028-08-29",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$36,500",
+                "value": 36500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": true,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "60 days",
+                "value": 60,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "two times",
+                "value": "2x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_13.pdf",
+        "type": "contract",
+        "layout": 1,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Millrace Software Co.",
+                "value": "Millrace Software Co.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "September 14, 2026",
+                "value": "2026-09-14",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "September 13, 2029",
+                "value": "2029-09-13",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$35,500",
+                "value": 35500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": true,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "30 days",
+                "value": 30,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "three times",
+                "value": "3x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_14.pdf",
+        "type": "contract",
+        "layout": 2,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Northquay Analytics LLC",
+                "value": "Northquay Analytics LLC",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "September 19, 2026",
+                "value": "2026-09-19",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "September 18, 2029",
+                "value": "2029-09-18",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$64,500",
+                "value": 64500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": false,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "90 days",
+                "value": 90,
+                "page": 1
+            },
+            "liability_cap": null
+        }
+    },
+    {
+        "file": "contracts/contract_15.pdf",
+        "type": "contract",
+        "layout": 3,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Oakhurst Print Works LLC",
+                "value": "Oakhurst Print Works LLC",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "July 2, 2026",
+                "value": "2026-07-02",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "July 1, 2029",
+                "value": "2029-07-01",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$89,500",
+                "value": 89500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": false,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "30 days",
+                "value": 30,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "two times",
+                "value": "2x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_16.pdf",
+        "type": "contract",
+        "layout": 4,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Pellwood Logistics Co.",
+                "value": "Pellwood Logistics Co.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "April 5, 2026",
+                "value": "2026-04-05",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "April 4, 2027",
+                "value": "2027-04-04",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$40,500",
+                "value": 40500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": false,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "60 days",
+                "value": 60,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "two times",
+                "value": "2x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_17.pdf",
+        "type": "contract",
+        "layout": 1,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Quillon Archive Services Co.",
+                "value": "Quillon Archive Services Co.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "April 1, 2026",
+                "value": "2026-04-01",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "March 31, 2029",
+                "value": "2029-03-31",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$116,500",
+                "value": 116500,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": false,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "60 days",
+                "value": 60,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "three times",
+                "value": "3x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_18.pdf",
+        "type": "contract",
+        "layout": 2,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Ravensmoor Staffing Co.",
+                "value": "Ravensmoor Staffing Co.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "March 2, 2026",
+                "value": "2026-03-02",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "March 1, 2027",
+                "value": "2027-03-01",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$90,000",
+                "value": 90000,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": false,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "60 days",
+                "value": 60,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "one times",
+                "value": "1x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_19.pdf",
+        "type": "contract",
+        "layout": 3,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Stonecrop Networks Inc.",
+                "value": "Stonecrop Networks Inc.",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "May 2, 2026",
+                "value": "2026-05-02",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "May 1, 2028",
+                "value": "2028-05-01",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$188,000",
+                "value": 188000,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": true,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "90 days",
+                "value": 90,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "one times",
+                "value": "1x",
+                "page": 2
+            }
+        }
+    },
+    {
+        "file": "contracts/contract_20.pdf",
+        "type": "contract",
+        "layout": 4,
+        "use": "test",
+        "pages": 2,
+        "fields": {
+            "vendor": {
+                "raw": "Thornbury Lift Co Ltd",
+                "value": "Thornbury Lift Co Ltd",
+                "page": 1
+            },
+            "effective_date": {
+                "raw": "October 28, 2026",
+                "value": "2026-10-28",
+                "page": 1
+            },
+            "end_date": {
+                "raw": "October 27, 2028",
+                "value": "2028-10-27",
+                "page": 1
+            },
+            "annual_fee": {
+                "raw": "$78,000",
+                "value": 78000,
+                "page": 1,
+                "currency": "USD"
+            },
+            "auto_renew": {
+                "raw": "renew automatically",
+                "value": true,
+                "page": 1
+            },
+            "notice_days": {
+                "raw": "30 days",
+                "value": 30,
+                "page": 1
+            },
+            "liability_cap": {
+                "raw": "one times",
+                "value": "1x",
+                "page": 2
+            }
+        }
+    }
+]

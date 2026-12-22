@@ -1,0 +1,58 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1069 >>
+stream
+BT /F2 16 Tf 72 740 Td (TAX INVOICE) Tj ET
+BT /F1 10 Tf 72 712 Td (Ref A37855   Date 25/03/2026   Payment due 09/05/2026) Tj ET
+BT /F1 10 Tf 72 692 Td (Supplier: Kestrel Row Roofing Inc.) Tj ET
+BT /F1 10 Tf 72 635 Td (Bill to: Westhaven Example Corp, 100 Example Street, Westhaven) Tj ET
+BT /F2 9 Tf 72 600 Td (Description) Tj ET
+BT /F2 9 Tf 300 600 Td (Qty) Tj ET
+BT /F2 9 Tf 370 600 Td (Unit price) Tj ET
+BT /F2 9 Tf 470 600 Td (Amount) Tj ET
+BT /F1 9 Tf 72 583 Td (Delivery) Tj ET
+BT /F1 9 Tf 300 583 Td (6) Tj ET
+BT /F1 9 Tf 370 583 Td (£306.46) Tj ET
+BT /F1 9 Tf 470 583 Td (£1,838.76) Tj ET
+BT /F1 9 Tf 72 566 Td (Materials) Tj ET
+BT /F1 9 Tf 300 566 Td (3) Tj ET
+BT /F1 9 Tf 370 566 Td (£608.70) Tj ET
+BT /F1 9 Tf 470 566 Td (£1,826.10) Tj ET
+BT /F1 10 Tf 370 532 Td (Subtotal) Tj ET
+BT /F1 10 Tf 470 532 Td (£3,664.86) Tj ET
+BT /F1 10 Tf 370 515 Td (Tax \(8%\)) Tj ET
+BT /F1 10 Tf 470 515 Td (£293.19) Tj ET
+BT /F2 10 Tf 370 498 Td (Balance to pay) Tj ET
+BT /F2 10 Tf 470 498 Td (£3,958.05) Tj ET
+BT /F1 7 Tf 72 30 Td (MADE-UP TEST DOCUMENT - page 1 of 1) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000001435 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1571
+%%EOF

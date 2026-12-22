@@ -1,0 +1,66 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1355 >>
+stream
+BT /F2 12 Tf 72 740 Td (Dunmere Freight Ltd) Tj ET
+BT /F1 10 Tf 72 715 Td (Bill INV-15375) Tj ET
+BT /F1 10 Tf 72 698 Td (Raised 2026-09-27, settle by 2026-10-12) Tj ET
+BT /F1 10 Tf 72 635 Td (Bill to: Westhaven Example Corp, 100 Example Street, Westhaven) Tj ET
+BT /F2 9 Tf 72 520 Td (Description) Tj ET
+BT /F2 9 Tf 300 520 Td (Qty) Tj ET
+BT /F2 9 Tf 370 520 Td (Unit price) Tj ET
+BT /F2 9 Tf 470 520 Td (Amount) Tj ET
+BT /F1 9 Tf 72 503 Td (Monthly service) Tj ET
+BT /F1 9 Tf 300 503 Td (1) Tj ET
+BT /F1 9 Tf 370 503 Td (€640.33) Tj ET
+BT /F1 9 Tf 470 503 Td (€640.33) Tj ET
+BT /F1 9 Tf 72 486 Td (Delivery) Tj ET
+BT /F1 9 Tf 300 486 Td (3) Tj ET
+BT /F1 9 Tf 370 486 Td (€217.78) Tj ET
+BT /F1 9 Tf 470 486 Td (€653.34) Tj ET
+BT /F1 9 Tf 72 469 Td (Monthly service) Tj ET
+BT /F1 9 Tf 300 469 Td (4) Tj ET
+BT /F1 9 Tf 370 469 Td (€299.12) Tj ET
+BT /F1 9 Tf 470 469 Td (€1,196.48) Tj ET
+BT /F1 9 Tf 72 452 Td (Support hours) Tj ET
+BT /F1 9 Tf 300 452 Td (1) Tj ET
+BT /F1 9 Tf 370 452 Td (€479.55) Tj ET
+BT /F1 9 Tf 470 452 Td (€479.55) Tj ET
+BT /F1 10 Tf 370 580 Td (Subtotal) Tj ET
+BT /F1 10 Tf 470 580 Td (€2,969.70) Tj ET
+BT /F1 10 Tf 370 563 Td (Tax \(8%\)) Tj ET
+BT /F1 10 Tf 470 563 Td (€237.58) Tj ET
+BT /F2 10 Tf 370 546 Td (Please pay) Tj ET
+BT /F2 10 Tf 470 546 Td (€3,207.28) Tj ET
+BT /F1 7 Tf 72 30 Td (MADE-UP TEST DOCUMENT - page 1 of 1) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000001721 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1857
+%%EOF
