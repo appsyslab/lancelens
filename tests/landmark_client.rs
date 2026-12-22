@@ -1,6 +1,8 @@
 use app::services::landmark::{self, PreviewFieldResult, SchemaFieldSpec, SchemaTemplate};
 use app::services::{landmark_client, store};
-use app::support::lancelens::{DEFAULT_CONFIDENCE_THRESHOLD, LanceLensDatabase, ReviewStatus, WorkspaceSettings};
+use app::support::lancelens::{
+    DEFAULT_CONFIDENCE_THRESHOLD, ExtractionOrigin, LanceLensDatabase, ReviewStatus, WorkspaceSettings,
+};
 use laravel::http::client;
 use laravel::testing::prelude::*;
 use serde_json::Value;
@@ -157,7 +159,8 @@ async fn a_date_that_can_be_read_two_ways_goes_to_review(_app: Application) {
         .unwrap();
     assert_eq!(due.value_normalized, "07/11/2026");
     assert_eq!(due.review_status, ReviewStatus::NeedsReview);
-    assert!(due.conflict_note.is_some());
+    assert!(due.review_note.is_some());
+    assert!(due.conflict_note.is_none());
 }
 
 #[laravel::test(app = app_with_key)]
@@ -238,4 +241,64 @@ async fn live_landmark_reads_the_made_up_documents(_app: Application) {
         );
     }
     assert!(fields.iter().all(|field| field.found));
+}
+
+fn contract_workspace() -> LanceLensDatabase {
+    let mut db = LanceLensDatabase {
+        sources: Vec::new(),
+        extractions: Vec::new(),
+        chunks: Vec::new(),
+        settings: settings(),
+        table_version: 1,
+    };
+    let text = "Vendor: Acme Test. Annual fee: $10,000 billed annually Net 30. Renewal Date: 2027-01-01.";
+    store::ingest_document(
+        &mut db,
+        "acme.txt".into(),
+        "upload".into(),
+        text.into(),
+        "2026-12-21".into(),
+    );
+    db
+}
+
+#[laravel::test(app = app_with_key)]
+async fn local_guesses_are_never_approved_automatically(_app: Application) {
+    let mut db = contract_workspace();
+    db.settings.extraction_mode = "level1_deterministic".into();
+    db.settings.confidence_threshold = 0.5;
+
+    let template = landmark::find_template("saas_contract").unwrap();
+    let run = landmark::run_full_collection(&mut db, &template).await;
+
+    assert!(run.fields_written > 0);
+    assert!(
+        db.extractions
+            .iter()
+            .all(|field| field.review_status == ReviewStatus::NeedsReview)
+    );
+}
+
+#[laravel::test(app = app_with_key)]
+async fn a_failed_run_keeps_earlier_landmark_values(_app: Application) {
+    let mut db = contract_workspace();
+    let template = template(&[("annual_value", "currency")]);
+    let answer = json!({ "answers": { "annual_value": bound(json!(10_000), 31, 38) } });
+
+    let http = client::fake().with("api.landbase.com/*", answer);
+    landmark::run_full_collection(&mut db, &template).await;
+    drop(http);
+
+    let _http = client::fake().with("api.landbase.com/*", 402);
+    let run = landmark::run_full_collection(&mut db, &template).await;
+
+    assert_eq!(run.docs_failed, 1);
+    assert!(run.error.unwrap().contains("Add funds"));
+    let value = db
+        .extractions
+        .iter()
+        .find(|field| field.field_key == "annual_value")
+        .unwrap();
+    assert_eq!(value.origin, ExtractionOrigin::Landmark1);
+    assert_eq!(value.review_status, ReviewStatus::AutoApproved);
 }

@@ -107,6 +107,7 @@ pub async fn preview_extraction_live(
 pub struct BatchRunResult {
     pub template_id: String,
     pub docs_processed: usize,
+    pub docs_failed: usize,
     pub fields_written: usize,
     pub fields_preserved_human: usize,
     pub origin: String,
@@ -119,6 +120,7 @@ pub async fn run_full_collection(db: &mut LanceLensDatabase, template: &SchemaTe
     let threshold = db.settings.confidence_threshold;
 
     let mut docs_processed = 0_usize;
+    let mut docs_failed = 0_usize;
     let mut fields_written = 0_usize;
     let mut fields_preserved_human = 0_usize;
     let mut any_live_success = false;
@@ -136,6 +138,7 @@ pub async fn run_full_collection(db: &mut LanceLensDatabase, template: &SchemaTe
                     fields
                 }
                 Err(err) => {
+                    docs_failed += 1;
                     if first_error.is_none() {
                         first_error = Some(err);
                     }
@@ -167,6 +170,10 @@ pub async fn run_full_collection(db: &mut LanceLensDatabase, template: &SchemaTe
                 let existing_status = &db.extractions[existing_pos].review_status;
                 if matches!(existing_status, ReviewStatus::Approved | ReviewStatus::Overridden) {
                     fields_preserved_human += 1;
+                    continue;
+                }
+                let replaces_landmark = db.extractions[existing_pos].origin == ExtractionOrigin::Landmark1;
+                if replaces_landmark && !doc_live_succeeded {
                     continue;
                 }
 
@@ -203,6 +210,7 @@ pub async fn run_full_collection(db: &mut LanceLensDatabase, template: &SchemaTe
     BatchRunResult {
         template_id: template.id.clone(),
         docs_processed,
+        docs_failed,
         fields_written,
         fields_preserved_human,
         origin: if any_live_success {
@@ -226,7 +234,11 @@ fn build_extracted_field(
     } else {
         ExtractionOrigin::Deterministic
     };
-    let review_status = if field.confidence < threshold || field.note.is_some() {
+    let review_note = match origin {
+        ExtractionOrigin::Landmark1 => field.note,
+        _ => Some("This is a local guess. Check it against the document.".into()),
+    };
+    let review_status = if field.confidence < threshold || review_note.is_some() {
         ReviewStatus::NeedsReview
     } else {
         ReviewStatus::AutoApproved
@@ -255,7 +267,8 @@ fn build_extracted_field(
         review_status,
         reviewed_by: None,
         reviewed_at: None,
-        conflict_note: field.note,
+        conflict_note: None,
+        review_note,
     }
 }
 

@@ -186,6 +186,13 @@ export default function ReviewIndex({ items, resolved, sources }: Props) {
                             </header>
 
                             <div className="flex-1 space-y-5 p-5">
+                                {current.review_status === 'needs_review' && current.review_note && (
+                                    <div className="flex items-start gap-2.5 rounded-md border border-review/30 bg-review-tint p-3 text-xs text-review">
+                                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                                        <span>{current.review_note}</span>
+                                    </div>
+                                )}
+
                                 {current.conflict_note && (
                                     <div className="flex items-start gap-2.5 rounded-md border border-conflict/30 bg-conflict-tint p-3 text-xs text-conflict-ink">
                                         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-conflict" />

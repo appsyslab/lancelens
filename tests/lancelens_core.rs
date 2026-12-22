@@ -57,6 +57,7 @@ fn make_field(
         reviewed_by: None,
         reviewed_at: None,
         conflict_note: conflict_note.map(str::to_string),
+        review_note: None,
     }
 }
 
