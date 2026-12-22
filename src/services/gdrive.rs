@@ -1,9 +1,9 @@
-use laravel::http::client;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::services::outbound::{self, Service};
 use crate::services::{parser, store};
-use crate::support::lancelens::LanceLensDatabase;
+use crate::support::lancelens::{LanceLensDatabase, WorkspaceSettings};
 
 const GDRIVE_FOLDER_PREFIX: &str = "gdrive://Contracts/2026";
 const GOOGLE_DOC_MIME: &str = "application/vnd.google-apps.document";
@@ -146,11 +146,15 @@ pub fn oauth_status() -> OAuthStatus {
     }
 }
 
-pub async fn list_changes_live(access_token: &str, page_token: &str) -> Result<Value, String> {
+pub async fn list_changes_live(
+    settings: &WorkspaceSettings,
+    access_token: &str,
+    page_token: &str,
+) -> Result<Value, String> {
     let url = format!(
         "https://www.googleapis.com/drive/v3/changes?pageToken={page_token}&fields=newStartPageToken,changes(fileId,removed,file(id,name,mimeType,size,modifiedTime))"
     );
-    let response = client::get(&url)
+    let response = outbound::get(settings, Service::GoogleDrive, &url)?
         .token(access_token)
         .accept_json()
         .await

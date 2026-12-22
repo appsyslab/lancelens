@@ -260,7 +260,9 @@ export default function SettingsShow({ settings }: Props) {
                                 <option value="level1_deterministic">
                                     Level 1 — Built-in Deterministic Parser (Offline, Free)
                                 </option>
-                                <option value="level2_landmark_ready">Level 1 + Preview Level 2 (Local Default)</option>
+                                <option value="level2_landmark_ready">
+                                    Level 1 — with local Level 2 previews (Local Default)
+                                </option>
                                 <option value="level2_landmark">Level 2 — Landbase Landmark-1 (System One BYOK)</option>
                             </select>
                         </label>

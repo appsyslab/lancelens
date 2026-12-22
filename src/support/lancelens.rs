@@ -107,6 +107,18 @@ pub struct WorkspaceSettings {
     pub gdrive_folder: String,
 }
 
+impl WorkspaceSettings {
+    pub fn uses_landmark(&self) -> bool {
+        self.extraction_mode == "level2_landmark"
+    }
+
+    pub fn is_local_only(&self) -> bool {
+        !self.uses_landmark()
+            && self.embedding_provider.starts_with("local")
+            && self.synthesis_provider.starts_with("local")
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GridRow {
     pub doc_id: String,

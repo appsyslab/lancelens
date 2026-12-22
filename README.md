@@ -74,7 +74,6 @@ Dev ports default to the **8100+** range:
 Add your key in `.env` (or paste it inside `http://127.0.0.1:8100/settings`):
 ```env
 LANDBASE_API_KEY=your_key_here
-LANDBASE_API_URL=https://api.landbase.com/v1/landmark/extract
 ```
 Without a key, LanceLens stays in **100% Local Mode** and uses local exact-span simulated previews.
 

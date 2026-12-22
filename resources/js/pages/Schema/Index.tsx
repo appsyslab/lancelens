@@ -248,7 +248,8 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
         }));
     };
 
-    const isLiveLandmark = settings.landbase_configured;
+    const isLandmarkOn = settings.extraction_mode === 'level2_landmark';
+    const isLiveLandmark = isLandmarkOn && settings.landbase_configured;
 
     return (
         <StudioLayout
@@ -277,11 +278,8 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                 <div className="mb-5 flex items-start gap-2.5 rounded-md border border-conflict/25 bg-conflict-tint px-4 py-3 text-xs text-conflict-ink">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-conflict" />
                     <div>
-                        <span className="font-semibold">Landbase API fallback:</span> {liveError} — showing local
-                        exact-span preview instead. Check{' '}
-                        <code className="font-mono font-medium">LANDBASE_API_KEY</code> and{' '}
-                        <code className="font-mono font-medium">LANDBASE_API_URL</code> in{' '}
-                        <code className="font-mono font-medium">.env</code>.
+                        <span className="font-semibold">Landmark-1 did not run on every document.</span> Those documents
+                        show local results instead. {liveError}
                     </div>
                 </div>
             )}
@@ -306,7 +304,9 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                             <span>
                                 {isLiveLandmark
                                     ? 'Landmark-1 live extraction active'
-                                    : 'Simulated local preview (add Landbase key in Settings)'}
+                                    : settings.landbase_configured
+                                      ? 'Local preview (Landmark-1 is turned off in Settings)'
+                                      : 'Local preview (add a Landbase key in Settings)'}
                             </span>
                             <span
                                 className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ${
@@ -321,7 +321,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                         <p className={`mt-0.5 text-[11px] ${isLiveLandmark ? 'text-verified' : 'text-ink-muted'}`}>
                             {isLiveLandmark
                                 ? 'BYOK Landbase key configured. Dry-run previews estimate token spend before indexing the full collection.'
-                                : 'No documents leave this machine. Local exact-span preview simulates Landmark-1 output before you add an API key.'}
+                                : 'No documents leave this machine. Previews use the built-in local parser.'}
                         </p>
                     </div>
                 </div>
@@ -331,7 +331,7 @@ export default function SchemaIndex({ templates, preview, settings, liveError }:
                         href="/settings"
                         className="rounded border border-hairline bg-paper-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-navy hover:text-navy"
                     >
-                        Configure key
+                        {settings.landbase_configured ? 'Change in Settings' : 'Configure key'}
                     </Link>
                 )}
             </div>

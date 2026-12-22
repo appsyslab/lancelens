@@ -42,13 +42,10 @@ pub async fn update(Valid(input): Valid<UpdateSettingsInput>) -> laravel::Result
     }
     db.settings.landbase_configured = landmark::is_configured();
 
-    let uses_external = db.settings.extraction_mode == "level2_landmark"
-        || !db.settings.embedding_provider.starts_with("local")
-        || !db.settings.synthesis_provider.starts_with("local");
-    db.settings.privacy_mode = if uses_external {
-        "external_byok".into()
-    } else {
+    db.settings.privacy_mode = if db.settings.is_local_only() {
         "local_only".into()
+    } else {
+        "external_byok".into()
     };
 
     let _ = store::save(&db);
