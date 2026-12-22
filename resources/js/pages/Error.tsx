@@ -13,7 +13,7 @@ export default function Error({ error }: Props) {
                     <span className="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
                         {error.status}
                     </span>
-                    <p className="text-sm">{error.message}</p>
+                    <p className="max-w-xl text-sm leading-relaxed break-words">{error.message}</p>
                 </main>
             </div>
         </>
