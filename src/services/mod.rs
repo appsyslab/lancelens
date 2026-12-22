@@ -3,6 +3,7 @@ pub mod ask;
 pub mod embeddings;
 pub mod file_extract;
 pub mod gdrive;
+pub mod json_file;
 pub mod lance;
 pub mod landmark;
 pub mod landmark_client;

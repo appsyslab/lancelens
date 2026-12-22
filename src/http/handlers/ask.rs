@@ -9,8 +9,8 @@ pub struct AskQuery {
     pub mode: Option<String>,
 }
 
-pub async fn index(Query(params): Query<AskQuery>) -> Page {
-    let db = store::load();
+pub async fn index(Query(params): Query<AskQuery>) -> laravel::Result<Page> {
+    let db = store::load()?;
     let query = params.q.unwrap_or_default().trim().to_string();
     let mode = params
         .mode
@@ -28,7 +28,7 @@ pub async fn index(Query(params): Query<AskQuery>) -> Page {
 
     let starter_prompts = ask::starter_prompts();
 
-    inertia::render(
+    Ok(inertia::render(
         "Ask/Index",
         props! {
             query,
@@ -37,5 +37,5 @@ pub async fn index(Query(params): Query<AskQuery>) -> Page {
             starterPrompts => starter_prompts,
             sources => db.sources,
         },
-    )
+    ))
 }

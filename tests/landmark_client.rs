@@ -147,7 +147,7 @@ async fn a_date_that_can_be_read_two_ways_goes_to_review(_app: Application) {
 
     db.extractions.clear();
     let template = template(&[("due_date", "date"), ("total", "currency")]);
-    let run = landmark::run_template(&mut db, &template).await;
+    let run = landmark::run_full_collection(&mut db, &template).await;
 
     assert_eq!((run.origin.as_str(), run.error), ("landmark1", None));
     let due = db
@@ -206,7 +206,7 @@ async fn the_key_test_needs_correct_values(_app: Application) {
         "renewal_date": bound(json!("2027-01-01"), 54, 64),
         "auto_renew": missing, "liability_cap": missing, "payment_terms": missing,
     });
-    let template = landmark::find_template("saas_contract");
+    let template = landmark::find_template("saas_contract").unwrap();
 
     let http = client::fake().with("api.landbase.com/*", json!({ "answers": answers }));
     assert_eq!(landmark_client::test_key(&settings(), &template).await, Ok(3));
@@ -221,7 +221,7 @@ async fn the_key_test_needs_correct_values(_app: Application) {
 #[laravel::test]
 #[ignore = "calls Landbase and needs LANDBASE_API_KEY"]
 async fn live_landmark_reads_the_made_up_documents(_app: Application) {
-    let contract = landmark::find_template("saas_contract");
+    let contract = landmark::find_template("saas_contract").unwrap();
     assert_eq!(landmark_client::test_key(&settings(), &contract).await, Ok(3));
 
     let (text, _) = recorded("certificates/certificate_03.pdf");

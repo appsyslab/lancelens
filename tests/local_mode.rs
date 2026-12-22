@@ -19,6 +19,10 @@ fn app_with_keys() -> Application {
         .create()
 }
 
+fn saas_contract() -> landmark::SchemaTemplate {
+    landmark::find_template("saas_contract").unwrap()
+}
+
 fn workspace(extraction_mode: &str, embedding_provider: &str) -> LanceLensDatabase {
     let mut db = LanceLensDatabase {
         sources: Vec::new(),
@@ -56,15 +60,15 @@ async fn local_mode_sends_nothing_even_with_keys_saved(_app: Application) {
         let mut db = workspace(mode, "local_hash");
         assert!(db.settings.is_local_only());
 
-        let (preview, error) = landmark::preview_extraction_live(&db, "saas_contract", 3).await;
+        let (preview, error) = landmark::preview_extraction_live(&db, &saas_contract(), 3).await;
         assert_eq!(preview.origin, "simulated_preview");
         assert_eq!(error, None);
 
-        let run = landmark::run_full_collection(&mut db, "saas_contract").await;
+        let run = landmark::run_full_collection(&mut db, &saas_contract()).await;
         assert_eq!(run.origin, "deterministic");
         assert_eq!(run.docs_processed, 1);
 
-        let template = landmark::find_template("saas_contract");
+        let template = saas_contract();
         let blocked = landmark_client::extract(&db.settings, CONTRACT, &template).await;
         assert!(blocked.unwrap_err().contains("nothing was sent"));
 
@@ -93,7 +97,7 @@ async fn landmark_mode_sends_documents_to_landbase(_app: Application) {
     let mut db = workspace("level2_landmark", "local_ollama");
     assert!(!db.settings.is_local_only());
 
-    landmark::run_full_collection(&mut db, "saas_contract").await;
+    landmark::run_full_collection(&mut db, &saas_contract()).await;
 
     http.assert_sent_count(1);
     http.assert_sent(|request| {
@@ -108,7 +112,7 @@ async fn choosing_one_service_does_not_allow_another(_app: Application) {
     let http = client::fake();
     let mut db = workspace("level1_deterministic", "openai");
 
-    landmark::run_full_collection(&mut db, "saas_contract").await;
+    landmark::run_full_collection(&mut db, &saas_contract()).await;
     embeddings::embed_text(CONTRACT, &db.settings).await;
 
     http.assert_sent_count(1);

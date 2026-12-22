@@ -29,14 +29,13 @@ pub struct DeleteTemplateInput {
     pub template_id: String,
 }
 
-pub async fn index() -> Page {
-    let mut db = store::load();
+pub async fn index() -> laravel::Result<Page> {
+    let mut db = store::load()?;
     db.settings.landbase_configured = landmark::is_configured();
-    let templates = landmark::load_all_templates();
-    let default_template_id = templates.first().map(|t| t.id.as_str()).unwrap_or("saas_contract");
-    let preview = landmark::preview_extraction(&db, default_template_id, landmark::DEFAULT_PREVIEW_DOCS);
+    let templates = landmark::load_all_templates()?;
+    let preview = landmark::preview_extraction(&db, &templates[0], landmark::DEFAULT_PREVIEW_DOCS);
 
-    inertia::render(
+    Ok(inertia::render(
         "Schema/Index",
         props! {
             templates => templates,
@@ -44,15 +43,15 @@ pub async fn index() -> Page {
             settings => db.settings,
             liveError => Option::<String>::None,
         },
-    )
+    ))
 }
 
 pub async fn preview(Valid(input): Valid<PreviewInput>) -> laravel::Result<Page> {
-    let mut db = store::load();
+    let mut db = store::load()?;
     db.settings.landbase_configured = landmark::is_configured();
-    let templates = landmark::load_all_templates();
-    let (preview, live_error) =
-        landmark::preview_extraction_live(&db, input.template_id.trim(), landmark::DEFAULT_PREVIEW_DOCS).await;
+    let templates = landmark::load_all_templates()?;
+    let template = landmark::find_template(input.template_id.trim())?;
+    let (preview, live_error) = landmark::preview_extraction_live(&db, &template, landmark::DEFAULT_PREVIEW_DOCS).await;
 
     Ok(inertia::render(
         "Schema/Index",
@@ -66,7 +65,7 @@ pub async fn preview(Valid(input): Valid<PreviewInput>) -> laravel::Result<Page>
 }
 
 pub async fn store_template(Valid(input): Valid<CreateTemplateInput>) -> laravel::Result<Page> {
-    let db = store::load();
+    let db = store::load()?;
     let parsed_fields: Vec<SchemaFieldSpec> = serde_json::from_str(&input.fields_json).unwrap_or_default();
 
     let slug = input
@@ -84,7 +83,7 @@ pub async fn store_template(Valid(input): Valid<CreateTemplateInput>) -> laravel
     };
 
     let template = SchemaTemplate {
-        id: template_id.clone(),
+        id: template_id,
         name: input.name.trim().to_string(),
         category: input
             .category
@@ -103,9 +102,9 @@ pub async fn store_template(Valid(input): Valid<CreateTemplateInput>) -> laravel
             .collect(),
     };
 
-    let _ = landmark::save_custom_template(template);
-    let templates = landmark::load_all_templates();
-    let preview = landmark::preview_extraction(&db, &template_id, landmark::DEFAULT_PREVIEW_DOCS);
+    let preview = landmark::preview_extraction(&db, &template, landmark::DEFAULT_PREVIEW_DOCS);
+    landmark::save_custom_template(template)?;
+    let templates = landmark::load_all_templates()?;
 
     Ok(inertia::render(
         "Schema/Index",
@@ -118,13 +117,14 @@ pub async fn store_template(Valid(input): Valid<CreateTemplateInput>) -> laravel
 }
 
 pub async fn run_batch(Valid(input): Valid<PreviewInput>) -> laravel::Result<Redirect> {
-    let mut db = store::load();
-    let _result = landmark::run_full_collection(&mut db, input.template_id.trim()).await;
-    let _ = store::save(&db);
+    let mut db = store::load()?;
+    let template = landmark::find_template(input.template_id.trim())?;
+    landmark::run_full_collection(&mut db, &template).await;
+    store::save(&db)?;
     Ok(Redirect::to("/"))
 }
 
 pub async fn destroy_template(Valid(input): Valid<DeleteTemplateInput>) -> laravel::Result<Redirect> {
-    let _ = landmark::delete_custom_template(input.template_id.trim());
+    landmark::delete_custom_template(input.template_id.trim())?;
     Ok(Redirect::to("/schema"))
 }
